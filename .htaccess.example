@@ -1,0 +1,14 @@
+<Files ".env">
+	Require all denied
+</Files>
+
+DirectoryIndex public/index.php
+RewriteEngine on
+
+# RewriteCond %{HTTPS} off
+# RewriteRule ^(.*)$ https://www.DOMINIO.com/$1 [L,R=301]
+
+RewriteCond $1 !^(index\.php|images|assets|css|js|robots\.txt|favicon\.ico)
+RewriteCond %{REQUEST_FILENAME} !-f
+RewriteCond %{REQUEST_FILENAME} !-d
+RewriteRule ^(.*)$ public/index.php/$1 [L,QSA]

@@ -1,0 +1,47 @@
+#-------------------------
+# Environment Files
+#-------------------------
+public/.htaccess
+.env
+.htaccess
+.php-cs-fixer.cache
+AGENTS.md
+phpstan.neon
+gl-code-quality-report.json
+
+#-------------------------
+# Temporary Files
+#-------------------------
+writable/cache/*
+!writable/cache/index.html
+
+writable/logs/*
+!writable/logs/index.html
+
+writable/session/*
+!writable/session/index.html
+
+writable/uploads/*
+!writable/uploads/index.html
+
+writable/debugbar/*
+!writable/debugbar/.gitkeep
+
+php_errors.log
+
+#-------------------------
+# Test Files
+#-------------------------
+tests/coverage*
+
+# Don't save phpunit under version control.
+phpunit
+
+#-------------------------
+# Propios
+#-------------------------
+
+documents/*
+!documents/index.html
+!documents/clients/index.html
+vendor/*
