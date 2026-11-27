@@ -3,3 +3,31 @@
 use CodeIgniter\Router\RouteCollection;
 
 /** @var RouteCollection $routes */
+
+// Login y logout de la aplicación
+$routes->get('/', 'Auth');
+$routes->post('login', 'Auth::logIn');
+$routes->get('logout', 'Auth::logOut');
+
+// Test de email
+$routes->post('test/email', 'Dashboard::testMail', ['filter' => 'SessionFilter']);
+
+// Recuperación de credenciales
+$routes->get('recovery', 'Auth::recoveryForm');
+$routes->post('recovery', 'Auth::recoveryTry');
+$routes->get('recovery/reset/(:any)', 'Auth::recoveryNewCredentials/$1');
+
+// Dashboard
+$routes->get('dashboard', 'Dashboard::index', ['filter' => 'SessionFilter']);
+
+// Administrators
+$routes->group('administrators', ['filter' => 'SessionFilter'], function ($routes) {
+    $routes->get('', 'Administrator');
+    $routes->get('new', 'Administrator::form');
+    $routes->get('(:num)/form', 'Administrator::form/$1');
+    $routes->post('save', 'Administrator::save');
+    $routes->post('delete', 'Administrator::delete');
+    $routes->post('status', 'Administrator::status');
+    $routes->post('search/(:num)', 'Administrator::search/$1');
+    $routes->post('search', 'Administrator::search');
+});

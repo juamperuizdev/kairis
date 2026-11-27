@@ -46,3 +46,5 @@ documents/*
 !documents/clients/index.html
 !documents/providers/index.html
 vendor/*
+
+example/*

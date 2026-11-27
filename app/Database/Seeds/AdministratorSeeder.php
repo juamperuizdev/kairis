@@ -8,7 +8,7 @@ class AdministratorSeeder extends Seeder
 {
     public function run()
     {
-        $this->db->table('vc_administrator')->insertBatch([
+        $this->db->table('kr_administrator')->insertBatch([
             [
                 'name' => 'Administrador',
                 'surname' => 'Demo',

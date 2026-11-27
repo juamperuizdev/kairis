@@ -1,0 +1,244 @@
+:root {
+
+    /* Typography */
+    --bulma-family-primary: 'Google Sans', sans-serif;
+    --bulma-family-secondary: 'Google Sans', sans-serif;
+
+    /* Background */
+    --bulma-body-background-color: white;
+
+
+    /* Colors */
+    --color-primary: #180a5a;
+    --color-secondary: #ffa529;
+
+    /* Bulma Colors */
+    --bulma-primary-h: 251deg;
+    --bulma-primary-s: 80%;
+    --bulma-primary-l: 20%;
+
+    --bulma-link-h: 251deg;
+    --bulma-link-s: 80%;
+    --bulma-link-l: 20%;
+
+    /*--bulma-info-h: 208deg;*/
+    /*--bulma-info-s: 53%;*/
+    /*--bulma-info-l: 32%;*/
+
+    /* Shadows */
+    --my-shadow: rgba(255, 255, 255, 0.1) 0px 1px 1px 0px inset, rgba(50, 50, 93, 0.05) 0px 10px 20px -5px, rgba(0, 0, 0, 0.1) 0px 20px 50px -20px;
+
+    /* Color variables for dropdown arrow and other elements */
+    --color-primary-h: 251deg;
+    --color-primary-s: 80%;
+    --color-primary-l: 20%;
+
+    /* Dropdown arrow */
+    --bulma-navbar-dropdown-arrow: hsl(var(--color-primary-h), var(--color-primary-s), var(--color-primary-l));
+
+    /* Bulma Link */
+    --bulma-link: hsl(var(--color-primary-h), var(--color-primary-s), var(--color-primary-l));
+    --bulma-link-text: var(--color-primary);
+
+    /* Bulma Navbar */
+    --bulma-navbar-h: var(--color-primary-h);
+    --bulma-navbar-s: var(--color-primary-s);
+    --bulma-navbar-l: var(--color-primary-l);
+
+    /* Bulma breadcrumbs */
+    --bulma-breadcrumb-item-color: #343434;
+
+}
+
+body {
+    min-height: 100vh;
+}
+
+code {
+    background-color: whitesmoke;
+    color: hsl(var(--color-primary-h), var(--color-primary-s), var(--color-primary-l));
+    border: 1px solid var(--is-normal-darker);
+}
+
+.content h3 {
+    margin-bottom: 1.25em;
+}
+
+/* Loader */
+#modal-loader {
+    z-index: 200;
+}
+
+.modal-background-noclick {
+    background-color: rgba(10, 10, 10, 0.86);
+    bottom: 0;
+    left: 0;
+    position: absolute;
+    right: 0;
+    top: 0;
+}
+
+/* Precarga animada del modal */
+.lds-ripple {
+    display: inline-block;
+    position: relative;
+    width: 80px;
+    height: 80px;
+}
+
+.lds-ripple div {
+    position: absolute;
+    border: 4px solid #fff;
+    opacity: 1;
+    border-radius: 50%;
+    animation: lds-ripple 1s cubic-bezier(0, 0.2, 0.8, 1) infinite;
+}
+
+.lds-ripple div:nth-child(2) {
+    animation-delay: -0.5s;
+}
+
+@keyframes lds-ripple {
+    0% {
+        top: 36px;
+        left: 36px;
+        width: 0;
+        height: 0;
+        opacity: 1;
+    }
+
+    100% {
+        top: 0px;
+        left: 0px;
+        width: 72px;
+        height: 72px;
+        opacity: 0;
+    }
+}
+
+.radius {
+    border-radius: 8px;
+}
+
+.shadow {
+    box-shadow: var(--my-shadow);
+}
+
+.nowrap {
+    white-space: nowrap !important;
+}
+
+.notification.is-success {
+    background-color: #e6fff9;
+}
+
+/* Menú vertical del backend */
+.menu-list a.is-active {
+    background-color: var(--color-primary);
+}
+
+/* Submenú activo: sólo color de fuente primary, sin fondo */
+aside.aside .menu-list li ul li a.is-active,
+aside.aside .menu-list li ul li a.is-active:hover {
+    color: var(--color-primary);
+}
+
+.navbar-item {
+    font-weight: 700;
+}
+
+.navbar-item.is-active {
+    background-color: var(--is-normal);
+}
+
+/* Tags */
+.tag.is-primary {
+    color: white;
+}
+
+.tag.is-secondary {
+    background-color: var(--color-secondary);
+    color: white;
+}
+
+/* Botones */
+.button.is-dark {
+    color: white;
+}
+
+.button.is-success {
+    color: white;
+}
+
+.button.is-primary {
+    color: white;
+}
+
+.button.is-outlined {
+    color: hsl(var(--color-primary-h), var(--color-primary-s), var(--color-primary-l));
+}
+
+/* Fondo de opción seleccionada en el navbar */
+.navbar.is-transparent .navbar-dropdown a.navbar-item.is-active,
+.navbar.is-transparent .navbar-dropdown a.navbar-item.is-selected {
+    background-color: hsl(var(--color-primary-h), var(--color-primary-s), var(--color-primary-l));
+}
+
+/* Centrado vertical para tablas */
+.content .table.is-vcentered td,
+.content .table.is-vcentered th {
+    vertical-align: middle !important;
+}
+
+/* Corrección de breadcrumbs */
+.content li+li {
+    margin-top: 0;
+}
+
+/* Tabs */
+.tabs ul {
+    margin-inline-start: 0;
+}
+
+/* Breadcrumbs */
+.breadcrumb {
+    font-size: 0.9em;
+}
+
+.breadcrumb a {
+    font-weight: inherit;
+    color: inherit;
+}
+
+.breadcrumb li.is-active a {
+    color: var(--color-primary);
+}
+
+/* Selectize: desplegable en estado desactivado (cascada evento -> actividad) */
+.selectize-control.disabled .selectize-input {
+    opacity: .5;
+    background-color: #f5f5f5;
+    cursor: not-allowed;
+}
+
+/* Selectize: la opción de valor vacío ([ Ninguno ], [ Todos ], ...) se alinea a la izquierda */
+.selectize-dropdown .selectize-dropdown-emptyoptionlabel {
+    text-align: left;
+}
+
+/* Selectize: color corporativo para la opción resaltada y para la seleccionada */
+.selectize-dropdown .option.active {
+    background-color: rgba(85, 2, 177, .12);
+    color: var(--color-primary);
+}
+
+.selectize-dropdown .option.selected,
+.selectize-dropdown .option.selected.active {
+    background-color: var(--color-primary);
+    color: #fff;
+}
+
+.selectize-dropdown .option.selected.active:hover {
+    background-color: var(--color-primary);
+    color: #fff;
+}

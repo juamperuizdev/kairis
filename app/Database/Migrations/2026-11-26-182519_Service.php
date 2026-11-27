@@ -45,7 +45,7 @@ class Service extends Migration
                 'type' => 'ENUM',
                 'constraint' => ['DOMAIN', 'SERVER', 'MAINTENANCE'],
                 'null' => false,
-                'default' => 'SERVICE'
+                'default' => 'DOMAIN'
             ],
             'price' => [
                 'type' => 'DECIMAL',
@@ -57,7 +57,7 @@ class Service extends Migration
                 'type' => 'ENUM',
                 'constraint' => ['MONTHLY', 'BIMONTHLY', 'ANNUAL', 'ONE_TIME'],
                 'null' => false,
-                'default' => 'YEARLY',
+                'default' => 'ANNUAL',
                 'comments' => 'Ciclo de facturación del servicio'
             ],
             'auto_renew_enabled' => [

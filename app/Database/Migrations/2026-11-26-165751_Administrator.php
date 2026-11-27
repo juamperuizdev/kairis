@@ -65,7 +65,7 @@ class Administrator extends Migration
                 'type' => 'VARCHAR',
                 'constraint' => 100,
                 'null' => true,
-                'default' => 'admin'
+                'default' => 'ADMIN'
             ],
             'avatar' => [
                 'type' => 'VARCHAR',
