@@ -1,3 +1,14 @@
+<?php
+/**
+ * Cabecera del backend: abre el documento y toda la estructura del layout.
+ *
+ * Se utiliza por concatenación: header.php + vista de página + footer.php.
+ * Por este motivo este archivo abre <main class="hz-content"> y NO lo cierra;
+ * footer.php se encarga de cerrarlo. Así cualquier vista inyectada entre
+ * ambos queda dentro del area de contenido y respeta sus márgenes.
+ */
+$breadcrumb = $breadcrumb ?? [];
+?>
 <!DOCTYPE html>
 <html lang="es" data-theme="light">
 
@@ -10,21 +21,21 @@
 
 <body>
 
-    <?= view('backend/layout/top') ?>
-    <?= view('backend/layout/sidebar') ?>
-
     <div class="hz-app">
 
+        <?= view('backend/layout/sidebar', $data ?? []) ?>
         <div class="hz-overlay" aria-hidden="true"></div>
 
         <div class="hz-main">
 
+            <?= view('backend/layout/top', $data ?? []) ?>
+
             <main class="hz-content">
 
-                <?php if (! empty($data['breadcrumb'])): ?>
+                <?php if (! empty($breadcrumb)): ?>
                     <nav class="breadcrumb hz-breadcrumb" aria-label="breadcrumbs">
                         <ul>
-                            <?php foreach ($data['breadcrumb'] as $item): ?>
+                            <?php foreach ($breadcrumb as $item): ?>
                                 <li<?= empty($item['url']) ? ' class="is-active"' : '' ?>>
                                     <?php if (! empty($item['url'])): ?>
                                         <a href="<?= esc($item['url']) ?>"><?= esc($item['label']) ?></a>
@@ -36,6 +47,3 @@
                         </ul>
                     </nav>
                 <?php endif ?>
-
-            </main>
-            

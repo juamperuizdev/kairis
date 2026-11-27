@@ -293,6 +293,7 @@ body {
     justify-content: space-between;
     gap: 1rem;
     height: var(--hz-topbar-height);
+    padding: 0 1.75rem;
     background: var(--hz-grey-100);
 }
 
@@ -964,6 +965,10 @@ body {
 
     .hz-content {
         padding: .5rem 1rem 1.25rem;
+    }
+
+    .hz-topbar {
+        padding: 0 1rem;
     }
 
     .hz-topbar-search {

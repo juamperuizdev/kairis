@@ -1,3 +1,11 @@
+<?php
+/**
+ * Pie del backend: cierra <main class="hz-content"> y el resto de la
+ * estructura abierta en header.php. Se usa por concatenación.
+ */
+?>
+            </main>
+
             <footer class="hz-footer">
                 <span>© <?= date('Y') ?> Kairis · CRM</span>
                 <span class="ml-2 has-text-grey-light">|</span>
@@ -11,6 +19,8 @@
 </body>
 
 </html>
+
+<?= view('loader') ?>
 
 <script>
     function testEmail() {

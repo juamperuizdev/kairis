@@ -95,7 +95,7 @@
         });
 
         document.addEventListener('click', function (event) {
-            if (!event.target.closest('.hz-dropdown, [data-dropdown-toggle]')) {
+            if (!event.target.closest('.hz-dropdown, [data-dropdown-toggle], [data-action="toggle-sidebar"]')) {
                 closeOverlays();
             }
         });

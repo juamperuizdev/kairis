@@ -1,21 +1,12 @@
 <header class="hz-topbar">
+    
     <div class="is-flex is-align-items-center" style="gap: .6rem;">
+
         <button class="hz-icon-button is-hidden-tablet" type="button" data-action="toggle-sidebar" aria-label="Abrir menú">
             <i class="fa-solid fa-bars fa-lg"></i>
         </button>
 
-        <a href="<?= base_url('dashboard/') ?>" class="hz-brand is-hidden-tablet">
-            <span class="hz-brand-mark"><i class="fa-solid fa-k"></i></span>
-        </a>
-
-        <div class="hz-topbar-search is-hidden-mobile">
-            <div class="field">
-                <p class="control has-icons-left">
-                    <input class="input" type="search" placeholder="Buscar" aria-label="Buscar">
-                    <span class="icon is-left"><i class="fa-solid fa-magnifying-glass"></i></span>
-                </p>
-            </div>
-        </div>
+        <a href="<?= base_url('dashboard/') ?>" class="hz-brand is-hidden-tablet"><span class="hz-brand-mark"><i class="fa-solid fa-k"></i></span></a>
 
     </div>
 
