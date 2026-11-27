@@ -7,10 +7,11 @@ use CodeIgniter\HTTP\ResponseInterface;
 class Dashboard extends BaseController
 {
 
-    protected $title = 'Inicio';
-    protected $page = 'dashboard';
-    protected $icon = 'fa-solid fa-house-user';
-    protected $folder = 'backend/';
+    protected string $title = 'Inicio';
+    protected string $subtitle = 'Resumen general de la actividad';
+    protected string $page = 'dashboard';
+    protected string $icon = 'fa-solid fa-house-user';
+    protected string $folder = 'backend/';
 
     /**
      * Función que muestra el panel inicial de administradores
@@ -38,6 +39,7 @@ class Dashboard extends BaseController
     {
 
         $data['title'] = $this->title;
+        $data['subtitle'] = $this->subtitle;
         $data['page'] = $this->page;
         $data['icon'] = $this->icon;
 
@@ -46,10 +48,12 @@ class Dashboard extends BaseController
             case 'ADMIN':
             default:
 
-                // $data['totalGroups'] = (new \App\Models\GroupModel())->countAll();
-                // $data['totalLetters'] = (new \App\Models\LetterTemplateModel())->countAll();
-                // $data['totalEvents'] = (new \App\Models\EventModel())->countAll();
-                // $data['lastEvent'] = (new \App\Models\EventModel())->orderBy('date_start', 'DESC')->limit(1)->first();
+                $data['totalClients'] = (new \App\Models\ClientModel())->countAll();
+                $data['totalProjects'] = (new \App\Models\ProjectModel())->countAll();
+                $data['pendingTasks'] = (new \App\Models\TaskModel())->where('status', 'PENDING')->orWhere('status', 'PROCESS')->countAllResults();
+                //$data['annualIncome'] = (new \App\Models\InvoiceModel())->where('status', 'PAID')->sum('total_amount');
+                $data['totalHours'] = (new \App\Models\TaskModel())->getCalculatedTime(date('Y-01-01'), date('Y-12-31'), true);
+                $data['totalRenewals'] = (new \App\Models\RenewalModel())->where('status', 'PENDING')->countAllResults();
 
                 break;
         }

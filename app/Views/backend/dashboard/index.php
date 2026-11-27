@@ -1,9 +1,11 @@
 <?php
+
 /**
  * Dashboard de demostración: reproduce la composición de Horizon UI
  * (KPIs, gráficos, listas, calendario y tabla) usando sólo Bulma.
  * Todos los datos son de ejemplo y se sustituirán por datos reales.
  */
+
 use App\Helpers\Avatar;
 
 if (! function_exists('hz_chart_options')) {
@@ -20,11 +22,6 @@ if (! function_exists('hz_chart_options')) {
 }
 
 $kpis = [
-    ['label' => 'Clientes activos',      'value' => '148',   'delta' => '+12,4 %',  'up' => true,  'icon' => 'fa-solid fa-building'],
-    ['label' => 'Proyectos en curso',    'value' => '32',    'delta' => '+4,2 %',   'up' => true,  'icon' => 'fa-solid fa-diagram-project'],
-    ['label' => 'Tareas pendientes',     'value' => '27',    'delta' => '-3,1 %',   'up' => false, 'icon' => 'fa-solid fa-list-check'],
-    ['label' => 'Ingresos del mes',      'value' => '37,5 K','delta' => '+2,45 %',  'up' => true,  'icon' => 'fa-solid fa-euro-sign'],
-    ['label' => 'Horas registradas',     'value' => '1.284', 'delta' => '+8,7 %',   'up' => true,  'icon' => 'fa-regular fa-clock'],
     ['label' => 'Renovaciones próximas', 'value' => '9',     'delta' => '-1,2 %',   'up' => false, 'icon' => 'fa-solid fa-arrows-rotate'],
 ];
 
@@ -51,8 +48,8 @@ $featuredClients = [
 $projects = [
     ['id' => 12, 'name' => 'Rediseño portal DermaQSD', 'client' => 'DermaQSalud Digital', 'status' => 'En curso', 'class' => 'is-info',  'progress' => 72, 'date' => '28/11/2026'],
     ['id' => 11, 'name' => 'Backend Kairis CRM',       'client' => 'Kairis',              'status' => 'En curso', 'class' => 'is-info',  'progress' => 45, 'date' => '20/11/2026'],
-    ['id' => 10, 'name' => 'Migración servidores',     'client' => 'Sulime',              'status' => 'Pendiente','class' => 'is-warning','progress' => 20, 'date' => '18/11/2026'],
-    ['id' => 9,  'name' => 'Facturación electrónica',  'client' => 'Arfillo',             'status' => 'Pagado',   'class' => 'is-success','progress' => 100, 'date' => '12/11/2026'],
+    ['id' => 10, 'name' => 'Migración servidores',     'client' => 'Sulime',              'status' => 'Pendiente', 'class' => 'is-warning', 'progress' => 20, 'date' => '18/11/2026'],
+    ['id' => 9,  'name' => 'Facturación electrónica',  'client' => 'Arfillo',             'status' => 'Pagado',   'class' => 'is-success', 'progress' => 100, 'date' => '12/11/2026'],
 ];
 
 $activity = [
@@ -66,9 +63,11 @@ $incomeChart = [
     'grid'    => ['left' => 8, 'right' => 8, 'top' => 24, 'bottom' => 0, 'containLabel' => true],
     'tooltip' => ['trigger' => 'axis'],
     'xAxis'   => [
-        'type' => 'category', 'boundaryGap' => false,
+        'type' => 'category',
+        'boundaryGap' => false,
         'data' => ['Ene', 'Feb', 'Mar', 'Abr', 'May', 'Jun'],
-        'axisLine' => ['show' => false], 'axisTick' => ['show' => false],
+        'axisLine' => ['show' => false],
+        'axisTick' => ['show' => false],
         'axisLabel' => ['color' => '#8b97b8', 'fontSize' => 11],
     ],
     'yAxis' => [
@@ -77,14 +76,21 @@ $incomeChart = [
         'axisLabel' => ['color' => '#8b97b8', 'fontSize' => 11],
     ],
     'series' => [[
-        'name' => 'Ingresos', 'type' => 'line', 'smooth' => true,
-        'symbol' => 'circle', 'symbolSize' => 6,
+        'name' => 'Ingresos',
+        'type' => 'line',
+        'smooth' => true,
+        'symbol' => 'circle',
+        'symbolSize' => 6,
         'data' => [22, 30, 26, 42, 35, 48],
         'lineStyle' => ['color' => '#4318ff', 'width' => 3],
         'itemStyle' => ['color' => '#4318ff'],
         'areaStyle' => [
             'color' => [
-                'type' => 'linear', 'x' => 0, 'y' => 0, 'x2' => 0, 'y2' => 1,
+                'type' => 'linear',
+                'x' => 0,
+                'y' => 0,
+                'x2' => 0,
+                'y2' => 1,
                 'colorStops' => [
                     ['offset' => 0, 'color' => 'rgba(67,24,255,.35)'],
                     ['offset' => 1, 'color' => 'rgba(67,24,255,0)'],
@@ -98,8 +104,10 @@ $revenueChart = [
     'grid' => ['left' => 8, 'right' => 8, 'top' => 24, 'bottom' => 0, 'containLabel' => true],
     'tooltip' => ['trigger' => 'axis'],
     'xAxis' => [
-        'type' => 'category', 'data' => ['Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb', 'Dom'],
-        'axisLine' => ['show' => false], 'axisTick' => ['show' => false],
+        'type' => 'category',
+        'data' => ['Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb', 'Dom'],
+        'axisLine' => ['show' => false],
+        'axisTick' => ['show' => false],
         'axisLabel' => ['color' => '#8b97b8', 'fontSize' => 11],
     ],
     'yAxis' => [
@@ -108,7 +116,9 @@ $revenueChart = [
         'axisLabel' => ['color' => '#8b97b8', 'fontSize' => 11],
     ],
     'series' => [[
-        'type' => 'bar', 'data' => [18, 32, 26, 40, 30, 12, 8], 'barWidth' => '45%',
+        'type' => 'bar',
+        'data' => [18, 32, 26, 40, 30, 12, 8],
+        'barWidth' => '45%',
         'itemStyle' => ['color' => '#4318ff', 'borderRadius' => [6, 6, 0, 0]],
     ]],
 ];
@@ -116,7 +126,9 @@ $revenueChart = [
 $servicesChart = [
     'tooltip' => ['trigger' => 'item'],
     'series' => [[
-        'type' => 'pie', 'radius' => ['55%', '78%'], 'center' => ['50%', '50%'],
+        'type' => 'pie',
+        'radius' => ['55%', '78%'],
+        'center' => ['50%', '50%'],
         'label' => ['show' => false],
         'data' => [
             ['value' => 52, 'name' => 'Dominios',      'itemStyle' => ['color' => '#4318ff']],
@@ -130,17 +142,25 @@ $trafficChart = [
     'grid' => ['left' => 8, 'right' => 8, 'top' => 16, 'bottom' => 0, 'containLabel' => true],
     'tooltip' => ['trigger' => 'axis'],
     'xAxis' => [
-        'type' => 'category', 'data' => ['L', 'M', 'X', 'J', 'V', 'S', 'D'],
-        'axisLine' => ['show' => false], 'axisTick' => ['show' => false],
+        'type' => 'category',
+        'data' => ['L', 'M', 'X', 'J', 'V', 'S', 'D'],
+        'axisLine' => ['show' => false],
+        'axisTick' => ['show' => false],
         'axisLabel' => ['color' => '#8b97b8', 'fontSize' => 11],
     ],
     'yAxis' => ['type' => 'value', 'show' => false],
     'series' => [[
-        'type' => 'bar', 'data' => [110, 80, 150, 100, 130, 160, 60], 'barWidth' => '50%',
+        'type' => 'bar',
+        'data' => [110, 80, 150, 100, 130, 160, 60],
+        'barWidth' => '50%',
         'itemStyle' => [
             'borderRadius' => [6, 6, 0, 0],
             'color' => [
-                'type' => 'linear', 'x' => 0, 'y' => 0, 'x2' => 0, 'y2' => 1,
+                'type' => 'linear',
+                'x' => 0,
+                'y' => 0,
+                'x2' => 0,
+                'y2' => 1,
                 'colorStops' => [
                     ['offset' => 0, 'color' => '#6946ff'],
                     ['offset' => 1, 'color' => '#4318ff'],
@@ -150,34 +170,51 @@ $trafficChart = [
     ]],
 ];
 ?>
-<section class="hz-page-toolbar">
-    <div>
-        <h1 class="hz-page-title">Dashboard</h1>
-        <p class="hz-page-subtitle">Resumen general de la actividad de Kairis</p>
-    </div>
-    <div class="buttons is-right">
-        <a class="button is-light" href="<?= base_url('admin/task') ?>"><i class="fa-solid fa-list-check mr-2"></i>Ver tareas</a>
-        <a class="button is-primary" href="<?= base_url('admin/project/new') ?>"><i class="fa-solid fa-plus mr-2"></i>Nuevo proyecto</a>
-    </div>
-</section>
 
 <div class="columns is-variable is-3 is-multiline">
-    <?php foreach ($kpis as $kpi): ?>
-        <div class="column is-12-mobile is-6-tablet is-4-desktop is-2-widescreen">
-            <article class="hz-card hz-kpi">
-                <span class="hz-kpi-label">
-                    <i class="<?= esc($kpi['icon']) ?> mr-2 has-text-primary"></i><?= esc($kpi['label']) ?>
-                </span>
-                <span class="hz-kpi-value"><?= esc($kpi['value']) ?></span>
-                <span class="hz-kpi-foot">
-                    <span class="<?= $kpi['up'] ? 'hz-delta-up' : 'hz-delta-down' ?>">
-                        <i class="fa-solid <?= $kpi['up'] ? 'fa-arrow-up' : 'fa-arrow-down' ?>"></i> <?= esc($kpi['delta']) ?>
-                    </span>
-                    respecto al mes anterior
-                </span>
-            </article>
-        </div>
-    <?php endforeach ?>
+
+    <div class="column is-12-mobile is-6-tablet is-4-desktop is-2-widescreen">
+        <article class="hz-card hz-kpi">
+            <span class="hz-kpi-label"><i class="fa-solid fa-building mr-2 has-text-primary"></i>Clientes</span>
+            <span class="hz-kpi-value"><?= $totalClients ?? 0 ?></span>
+        </article>
+    </div>
+
+    <div class="column is-12-mobile is-6-tablet is-4-desktop is-2-widescreen">
+        <article class="hz-card hz-kpi">
+            <span class="hz-kpi-label"><i class="fa-solid fa-diagram-project mr-2 has-text-primary"></i>Proyectos</span>
+            <span class="hz-kpi-value"><?= $totalProjects ?? 0 ?></span>
+        </article>
+    </div>
+
+    <div class="column is-12-mobile is-6-tablet is-4-desktop is-2-widescreen">
+        <article class="hz-card hz-kpi">
+            <span class="hz-kpi-label"><i class="fa-solid fa-list-check mr-2 has-text-primary"></i>Tareas pendientes</span>
+            <span class="hz-kpi-value"><?= $pendingTasks ?? 0 ?></span>
+        </article>
+    </div>
+
+    <div class="column is-12-mobile is-6-tablet is-4-desktop is-2-widescreen">
+        <article class="hz-card hz-kpi">
+            <span class="hz-kpi-label"><i class="fa-solid fa-euro-sign mr-2 has-text-primary"></i>Ingresos del año</span>
+            <span class="hz-kpi-value"><?= $annualIncome ?? 0 ?></span>
+        </article>
+    </div>
+
+    <div class="column is-12-mobile is-6-tablet is-4-desktop is-2-widescreen">
+        <article class="hz-card hz-kpi">
+            <span class="hz-kpi-label"><i class="fa-regular fa-clock mr-2 has-text-primary"></i>Horas registradas</span>
+            <span class="hz-kpi-value"><?= $totalHours ?? 0 ?></span>
+        </article>
+    </div>
+
+    <div class="column is-12-mobile is-6-tablet is-4-desktop is-2-widescreen">
+        <article class="hz-card hz-kpi">
+            <span class="hz-kpi-label"><i class="fa-solid fa-arrows-rotate mr-2 has-text-primary"></i>Próximas renovaciones</span>
+            <span class="hz-kpi-value"><?= $totalRenewals ?? 0 ?></span>
+        </article>
+    </div>
+
 </div>
 
 <div class="columns is-variable is-3 is-multiline">

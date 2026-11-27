@@ -1,131 +1,153 @@
-<?php
-/**
- * Formulario de Administrador. Valores de ejemplo para la maquetación.
- */
-$title = 'Editar administrador';
-$page  = 'administrator';
-?>
-<section class="hz-page-toolbar">
-    <div>
-        <h1 class="hz-page-title"><?= esc($title) ?></h1>
-        <p class="hz-page-subtitle">Administradores · Kairis</p>
-    </div>
-    <a class="button is-light" href="<?= base_url('admin/administrator') ?>">
-        <i class="fa-solid fa-arrow-left mr-2"></i>Volver al listado
-    </a>
-</section>
+<script>
+    function guardar() {
 
-<form id="form-administrator" method="post" action="#">
-    <input type="hidden" name="action" value="update">
-    <input type="hidden" name="id" value="1">
+        let form = $('#form').get(0);
+        let formData = new FormData(form);
+
+        // Comprobación de campos obligatorios
+        let campos_vacios = $('#form .required').filter(function() {
+            return $(this).val() === "";
+        }).length;
+        if (campos_vacios > 0) {
+            showToastify('error', 'Faltan campos obligatorios');
+            return false;
+        }
+        if ($('select[name="status"]').val() == '') {
+            showToastify('error', 'Debe seleccionar el estado');
+            return false;
+        }
+        if ($('select[name="role"]').val() == '') {
+            showToastify('error', 'Debe seleccionar el rol');
+            return false;
+        }
+
+        $('#modal-loader').addClass('is-active');
+
+        let callback = function(data, textStatus) {
+
+            $('#modal-loader').removeClass('is-active');
+
+            if (data.status) {
+                showToastify('success', data.message);
+                setTimeout(function() {
+                    window.location.href = '<?= base_url('administrators/') ?>';
+                }, 500);
+            } else {
+                showToastify('error', data.message);
+            }
+        };
+
+        $.ajax({
+            type: "POST",
+            enctype: "multipart/form-data",
+            processData: false,
+            contentType: false,
+            cache: false,
+            url: '<?= base_url('administrators/save') ?>',
+            dataType: "JSON",
+            data: formData,
+            success: callback,
+            error: function(x, t, e) {
+                $('#modal-loader').removeClass('is-active');
+                showToastify('error', x.responseJSON.message);
+            }
+        });
+
+        return false;
+    }
+</script>
+
+<form id="form">
+
+    <input type="hidden" name="action" value="<?= isset($administrator->id) ? 'update' : 'add' ?>" />
+    <input type="hidden" name="id" value="<?= isset($administrator->id) ? $administrator->id : '' ?>" />
 
     <div class="hz-form-box">
+
         <h2>Datos</h2>
-        <div class="columns is-multiline">
-            <div class="column is-12 is-6-desktop">
-                <div class="field">
-                    <label class="hz-field-label" for="fld-name">Nombre</label>
-                    <input class="input" id="fld-name" type="text" name="name" value="Juampe Ruiz">
-                </div>
-            </div>
 
-            <div class="column is-12 is-6-desktop">
-                <div class="field">
-                    <label class="hz-field-label" for="fld-surname">Apellidos</label>
-                    <input class="input" id="fld-surname" type="text" name="surname" value="Ruiz">
-                </div>
-            </div>
+        <div class="columns">
 
-            <div class="column is-12 is-6-desktop">
+            <div class="column is-narrow">
                 <div class="field">
-                    <label class="hz-field-label" for="fld-phone">Teléfono</label>
-                    <input class="input" id="fld-phone" type="tel" name="phone" value="600123456">
-                </div>
-            </div>
-
-            <div class="column is-12 is-6-desktop">
-                <div class="field">
-                    <label class="hz-field-label" for="fld-email">Email</label>
-                    <input class="input" id="fld-email" type="email" name="email" value="juampe@kairis.es">
-                </div>
-            </div>
-
-            <div class="column is-12 is-6-desktop">
-                <div class="field">
-                    <label class="hz-field-label" for="fld-password">Contraseña</label>
-                    <input class="input" id="fld-password" type="password" name="password" value="">
-                </div>
-            </div>
-
-            <div class="column is-12 is-6-desktop">
-                <div class="field">
-                    <label class="hz-field-label" for="fld-role">Rol</label>
+                    <label class="hz-field-label">Estado <span class="has-text-danger">*</span></label>
                     <div class="select is-fullwidth">
-                        <select id="fld-role" name="role">
-                        <option value="admin" selected>Admin</option>
-                        <option value="editor">Editor</option>
-                        <option value="viewer">Viewer</option>
+                        <select name="status">
+                            <option value="">Seleccionar ...</option>
+                                <?php foreach (App\Helpers\Filter::$status as $k => $v) { ?>
+                                    <option value="<?= $k ?>" <?php if (isset($administrator->status) && $k == $administrator->status) { echo 'selected="selected"'; } ?>><?= $v ?></option>
+                                <?php } ?>
                         </select>
                     </div>
                 </div>
             </div>
 
-        </div>
-    </div>
-
-    <div class="hz-form-box">
-        <h2>Imagen</h2>
-        <div class="columns is-multiline">
-            <div class="column is-12 is-6-desktop">
+            <div class="column is-narrow">
                 <div class="field">
-                    <label class="hz-field-label" for="fld-avatar">Avatar</label>
-                    <div class="file has-name is-fullwidth">
-                        <label class="file-label">
-                            <input class="file-input" type="file" id="fld-avatar" name="avatar" onchange="attachmentName('avatar')">
-                            <span class="file-cta"><span class="file-icon"><i class="fa-solid fa-upload"></i></span><span class="file-label">Elegir archivo</span></span>
-                            <span class="file-name" id="attachment-avatar">Sin archivo seleccionado</span>
-                        </label>
+                    <label class="hz-field-label">Rol <span class="has-text-danger">*</span></label>
+                    <div class="select is-fullwidth">
+                        <select name="role">
+                            <option value="ADMIN">Administrador</option>
+                        </select>
                     </div>
-                    <div class="hz-image-preview hz-gradient is-flex is-align-items-center is-justify-content-center mt-3"><i class="fa-regular fa-image fa-2x"></i></div>
+                </div>
+            </div>
+
+            <div class="column">
+                <div class="field">
+                    <label class="hz-field-label">Nombre <span class="has-text-danger">*</span></label>
+                    <input class="input required" type="text" name="name" value="<?= $administrator->name ?? '' ?>" maxlength="100">
+                </div>
+            </div>
+
+            <div class="column">
+                <div class="field">
+                    <label class="hz-field-label">Apellidos <span class="has-text-danger">*</span></label>
+                    <input class="input required" type="text" name="surname" value="<?= $administrator->surname ?? '' ?>" maxlength="100">
                 </div>
             </div>
 
         </div>
-    </div>
 
-    <div class="hz-form-box">
-        <h2>Acceso</h2>
-        <div class="columns is-multiline">
-            <div class="column is-12 is-6-desktop">
+        <div class="columns">
+
+            <div class="column">
                 <div class="field">
-                    <label class="hz-field-label" for="fld-status">Activo</label>
-                    <label class="switch is-rounded">
-                        <input type="checkbox" id="fld-status" name="status" value="1" checked>
-                        <span class="check"></span>
-                    </label>
+                    <label class="hz-field-label">Email <span class="has-text-danger">*</span></label>
+                    <input class="input required" type="email" name="email" value="<?= $administrator->email ?? '' ?>" maxlength="100">
                 </div>
             </div>
 
-            <div class="column is-12 is-6-desktop">
+            <div class="column">
                 <div class="field">
-                    <label class="hz-field-label" for="fld-login_tries">Intentos de acceso</label>
-                    <input class="input" id="fld-login_tries" type="text" value="0" readonly>
+                    <label class="hz-field-label">Teléfono</label>
+                    <input class="input" type="text" name="phone" value="<?= $administrator->phone ?? '' ?>" maxlength="9">
+                    <p class="help">9 dígitos, sin espacios.</p>
                 </div>
             </div>
 
-            <div class="column is-12 is-6-desktop">
+            <div class="column">
                 <div class="field">
-                    <label class="hz-field-label" for="fld-login_last">Último acceso</label>
-                    <input class="input" id="fld-login_last" type="text" value="27/11/2026 09:12" readonly>
+                    <label class="hz-field-label">Contraseña </label>
+                    <input class="input" type="password" name="password" value="">
+                    <p class="help">Dejar vacío para mantener la contraseña actual</p>
                 </div>
             </div>
 
+            <div class="column">
+                <div class="field">
+                    <label class="hz-field-label">Contraseña (Repetir)</label>
+                    <input class="input" type="password" name="password2" value="">
+                    <p class="help">Dejar vacío para mantener la contraseña actual</p>
+                </div>
+            </div>
         </div>
+
     </div>
 
-
-    <div class="field is-grouped is-justify-content-flex-end">
-        <button class="button is-primary" type="button" onclick="return false;"><i class="fa-solid fa-floppy-disk mr-2"></i>Guardar</button>
-        <a class="button is-light" href="<?= base_url('admin/administrator') ?>">Cancelar</a>
+    <div class="buttons">
+        <a class="button is-primary" type="button" onclick="guardar()"><i class="fa-solid fa-floppy-disk mr-2"></i>Guardar</a>
+        <a class="button is-light" href="<?= base_url('administrators/') ?>">Cancelar</a>
     </div>
+
 </form>

@@ -14,7 +14,7 @@ class AdministratorSeeder extends Seeder
                 'surname' => 'Demo',
                 'email' => 'demo@kairis.io',
                 'phone' => '123456789',
-                'role' => 'admin',
+                'role' => 'ADMIN',
                 'password' => password_hash('demo', PASSWORD_DEFAULT)
             ]
         ]);

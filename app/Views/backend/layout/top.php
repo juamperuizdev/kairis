@@ -1,5 +1,5 @@
 <header class="hz-topbar">
-    
+
     <div class="is-flex is-align-items-center" style="gap: .6rem;">
 
         <button class="hz-icon-button is-hidden-tablet" type="button" data-action="toggle-sidebar" aria-label="Abrir menú">
@@ -7,6 +7,15 @@
         </button>
 
         <a href="<?= base_url('dashboard/') ?>" class="hz-brand is-hidden-tablet"><span class="hz-brand-mark"><i class="fa-solid fa-k"></i></span></a>
+
+        <?php if (! empty($title)): ?>
+            <div class="hz-topbar-title">
+                <h1 class="hz-topbar-page-title has-text-weight-bold is-size-4"><?= $title ?></h1>
+                <?php if (! empty($subtitle)): ?>
+                    <p class="hz-topbar-page-subtitle is-hidden-mobile"><?= $subtitle ?></p>
+                <?php endif ?>
+            </div>
+        <?php endif ?>
 
     </div>
 

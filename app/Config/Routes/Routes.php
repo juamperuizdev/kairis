@@ -27,6 +27,7 @@ $routes->group('administrators', ['filter' => 'SessionFilter'], function ($route
     $routes->get('(:num)/form', 'Administrator::form/$1');
     $routes->post('save', 'Administrator::save');
     $routes->post('delete', 'Administrator::delete');
+    $routes->post('delete-image', 'Administrator::deleteImage');
     $routes->post('status', 'Administrator::status');
     $routes->post('search/(:num)', 'Administrator::search/$1');
     $routes->post('search', 'Administrator::search');
