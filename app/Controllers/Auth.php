@@ -48,18 +48,22 @@ class Auth extends BaseController
             // Carga de modelos
             $AdministratorModel = new \App\Models\AdministratorModel();
 
-            $usuario = $AdministratorModel->where(['email' => $this->request->getPost('email')])->first();
+            $email = (string) $this->request->getPost('email');
+            $usuario = $AdministratorModel->where(['email' => $email])->first();
             if (!$usuario) {
+                \App\Helpers\Audit::register('LOGIN_FAILED');
                 throw new \Exception('Usuario no encontrado');
             }
 
             $resultado = password_verify((string)$this->request->getPost('password'), $usuario->password);
             if (!$resultado) {
+                \App\Helpers\Audit::register('LOGIN_FAILED', (int) $usuario->id);
                 throw new \Exception('Contraseña incorrecta');
             }
 
             // Si el usuario está bloqueado no puede acceder
             if (!$usuario->status) {
+                \App\Helpers\Audit::register('LOGIN_BLOCKED', (int) $usuario->id);
                 throw new \Exception('Usuario bloqueado');
             }
 
@@ -71,6 +75,8 @@ class Auth extends BaseController
 
             $session = session();
             $session->set(['administrator' => $usuario]);
+
+            \App\Helpers\Audit::register('LOGIN', (int) $usuario->id);
 
             return response()->setJSON(['status' => true, 'message' => 'Inicio de sesión correcto']);
         } catch (\Exception $e) {
@@ -92,6 +98,8 @@ class Auth extends BaseController
         $existe = $MyModel->where(['email' => request()->getPost('email')])->first();
         if ($existe) {
 
+            \App\Helpers\Audit::register('PASSWORD_RECOVERY_REQUEST', (int) $existe->id);
+
             // Generamos token de seguridad
             $token = randomToken(100);
 
@@ -103,6 +111,8 @@ class Auth extends BaseController
             if (!$result) {
                 return response()->setJSON(['status' => false, 'message' => 'Error al enviar el correo']);
             }
+        } else {
+            \App\Helpers\Audit::register('PASSWORD_RECOVERY_REQUEST');
         }
 
         return response()->setJSON(['status' => true, 'message' => 'Si el correo introducido es correcto, recibirás en tu buzón las instrucciones para generar unas nuevas credenciales. Si no lo recibes en los próximos minutos, por favor revisa la bandeja de correo no deseado.']);
@@ -126,22 +136,26 @@ class Auth extends BaseController
 
         // El token debe tener exactamente 100 caracteres
         if (strlen($token) != 100) {
+            \App\Helpers\Audit::register('PASSWORD_RECOVERY_INVALID');
             throw \CodeIgniter\Exceptions\PageNotFoundException::forPageNotFound('El código de seguridad no es válido');
         }
 
         // El token debe coincidir con el del usuario
         $existe = $MyModel->where(['recovery_token' => $token])->first();
         if (!$existe) {
+            \App\Helpers\Audit::register('PASSWORD_RECOVERY_INVALID');
             throw \CodeIgniter\Exceptions\PageNotFoundException::forPageNotFound('El código de seguridad no existe');
         }
 
         // La solicitud debe estar activa
         if (empty($existe->recovery_request)) {
+            \App\Helpers\Audit::register('PASSWORD_RECOVERY_INVALID', (int) $existe->id);
             throw \CodeIgniter\Exceptions\PageNotFoundException::forPageNotFound('La solicitud de restablecimiento de credenciales no es correcta');
         }
 
         // La fecha de recovery_request no debe ser superior a 1 hora con respecto a la actual
         if (time() - strtotime($existe->recovery_request) > 3600) {
+            \App\Helpers\Audit::register('PASSWORD_RECOVERY_EXPIRED', (int) $existe->id);
             throw \CodeIgniter\Exceptions\PageNotFoundException::forPageNotFound('La solicitud de restablecimiento de credenciales ha caducado, debe solicitar nuevas credenciales');
         }
 
@@ -152,8 +166,11 @@ class Auth extends BaseController
         // Notificamos por email al usuario
         $result = \App\Helpers\Email::send('recovery_new_credentials', $existe->email, [], 'Nuevas credenciales', ['nombre' => $existe->name ?? '', 'apellidos' => $existe->surname ?? '', 'password' => $newPassword]);
         if (!$result) {
+            \App\Helpers\Audit::register('PASSWORD_RECOVERY_INVALID', (int) $existe->id);
             throw \CodeIgniter\Exceptions\PageNotFoundException::forPageNotFound('Error en el envío de las nuevas credenciales');
         }
+
+        \App\Helpers\Audit::register('PASSWORD_RESET', (int) $existe->id);
 
         $data['title'] = 'He olvidado mi contraseña';
         return view($this->folder . 'auth/recovery_success', $data);
@@ -167,8 +184,12 @@ class Auth extends BaseController
     public function logOut(): ResponseInterface
     {
 
+        $idAdministrator = (int) session('administrator')?->id;
         $session = session();
         $session->destroy();
+
+        \App\Helpers\Audit::register('LOGOUT', $idAdministrator);
+
         return redirect()->to(base_url());
     }
 }

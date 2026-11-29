@@ -58,4 +58,32 @@ class AuditModel extends Model
             'max_length' => 'El user agent no puede superar los 300 caracteres.',
         ],
     ];
+
+    /**
+     * Códigos de acción registrados en la auditoría.
+     */
+    public static array $action = [
+        'LOGIN' => 'Inicio de sesión',
+        'LOGIN_FAILED' => 'Inicio de sesión incorrecto',
+        'LOGIN_BLOCKED' => 'Intento de acceso con usuario bloqueado',
+        'LOGOUT' => 'Cierre de sesión',
+        'PASSWORD_RECOVERY_REQUEST' => 'Solicitud de recuperación de contraseña',
+        'PASSWORD_RECOVERY_INVALID' => 'Token de recuperación no válido',
+        'PASSWORD_RECOVERY_EXPIRED' => 'Token de recuperación caducado',
+        'PASSWORD_RESET' => 'Cambio de contraseña mediante recuperación',
+    ];
+
+    /**
+     * Etiquetas visuales para los códigos de acción.
+     */
+    public static array $action_tag = [
+        'LOGIN' => '<span class="hz-tag is-success">Inicio de sesión</span>',
+        'LOGIN_FAILED' => '<span class="hz-tag is-danger">Inicio de sesión incorrecto</span>',
+        'LOGIN_BLOCKED' => '<span class="hz-tag is-warning">Usuario bloqueado</span>',
+        'LOGOUT' => '<span class="hz-tag is-muted">Cierre de sesión</span>',
+        'PASSWORD_RECOVERY_REQUEST' => '<span class="hz-tag is-info">Solicitud de recuperación</span>',
+        'PASSWORD_RECOVERY_INVALID' => '<span class="hz-tag is-warning">Token no válido</span>',
+        'PASSWORD_RECOVERY_EXPIRED' => '<span class="hz-tag is-warning">Token caducado</span>',
+        'PASSWORD_RESET' => '<span class="hz-tag is-primary">Contraseña restablecida</span>',
+    ];
 }

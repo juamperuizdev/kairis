@@ -30,6 +30,7 @@
                 showToastify('error', data.message);
                 $('.resultados-mostrados').html('0');
                 $('.resultados-totales').html('0');
+                $('#total').html('0');
                 $('.div-paginacion').html('');
                 $('.table tbody').html('<tr><td colspan="99" class="has-text-centered has-text-weight-bold"><br/>' + data.message + '<br/>&nbsp;</td></tr>');
                 return false;
@@ -41,6 +42,7 @@
             // Limpio el contenido
             $('.resultados-mostrados').html(resultados.length);
             $('.resultados-totales').html(data.object.total);
+            $('#total').html(data.object.total);
             $('.table tbody').html('');
 
             // Paginación de resultados
@@ -81,7 +83,7 @@
             dataType: "JSON",
             data: formData,
             success: callback,
-            error: function(x, t, e) { $('.resultados-mostrados').html('0'); $('.resultados-totales').html('0'); showToastify('error', x.responseJSON.message); }
+            error: function(x, t, e) { $('.resultados-mostrados').html('0'); $('.resultados-totales').html('0'); $('#total').html('0'); showToastify('error', x.responseJSON.message); }
         });
 
         return false;

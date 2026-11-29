@@ -32,3 +32,36 @@ $routes->group('administrators', ['filter' => 'SessionFilter'], function ($route
     $routes->post('search/(:num)', 'Administrator::search/$1');
     $routes->post('search', 'Administrator::search');
 });
+
+// Clients
+$routes->group('clients', ['filter' => 'SessionFilter'], function ($routes) {
+    $routes->get('', 'Client');
+    $routes->get('new', 'Client::form');
+    $routes->get('(:num)/form', 'Client::form/$1');
+    $routes->post('save', 'Client::save');
+    $routes->post('delete', 'Client::delete');
+    $routes->post('delete-image', 'Client::deleteImage');
+    $routes->post('status', 'Client::status');
+    $routes->post('search/(:num)', 'Client::search/$1');
+    $routes->post('search', 'Client::search');
+});
+
+// Providers
+$routes->group('providers', ['filter' => 'SessionFilter'], function ($routes) {
+    $routes->get('', 'Provider');
+    $routes->get('new', 'Provider::form');
+    $routes->get('(:num)/form', 'Provider::form/$1');
+    $routes->post('save', 'Provider::save');
+    $routes->post('delete', 'Provider::delete');
+    $routes->post('delete-image', 'Provider::deleteImage');
+    $routes->post('status', 'Provider::status');
+    $routes->post('search/(:num)', 'Provider::search/$1');
+    $routes->post('search', 'Provider::search');
+});
+
+// Audit
+$routes->group('audit', ['filter' => 'SessionFilter'], function ($routes) {
+    $routes->get('', 'Audit');
+    $routes->post('search/(:num)', 'Audit::search/$1');
+    $routes->post('search', 'Audit::search');
+});

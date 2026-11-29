@@ -1,136 +1,224 @@
-<?php
-/**
- * Listado de Auditoría. Datos de ejemplo para la maquetación; al cablear
- * el controlador se sustituyen por los resultados del modelo.
- */
-$title = 'Auditoría';
-$page  = 'audit';
-?>
-<section class="hz-page-toolbar">
-    <div>
-        <h1 class="hz-page-title">Auditoría</h1>
-        <p class="hz-page-subtitle">Gestión de auditoría de Kairis</p>
-    </div>
-</section>
+<script>
+    $(function() {
 
-<form id="form-busqueda" class="hz-form-box" method="post" action="#">
-    <div class="hz-filter-grid">
-        <div class="field">
-            <label class="hz-field-label" for="f-action">Acción</label>
-            <input class="input" id="f-action" type="text" name="action" placeholder="Acción">
-        </div>
-        <div class="field">
-            <label class="hz-field-label" for="f-ip">IP</label>
-            <input class="input" id="f-ip" type="text" name="ip" placeholder="IP">
-        </div>
-        <div class="field">
-            <label class="hz-field-label" for="f-id_client">Cliente</label>
-            <div class="select is-fullwidth">
-                <select id="f-id_client" name="id_client">
-                <option value="1">Sulime Diseño de Soluciones</option>
-                <option value="2">DermaQSalud Digital</option>
-                <option value="3">Arfillo</option>
+        buscar();
+
+        $(document).on('keypress', function(e) {
+            if (e.which == 13) {
+                e.preventDefault();
+                buscar();
+            }
+        });
+
+        $(document).on('change', '#form-busqueda select', function() {
+            if ($(this).attr('name') !== 'registros') {
+                buscar();
+            }
+        });
+
+        $(document).on('click', '.pagination-link', function(e) {
+            e.preventDefault();
+            buscar($(this).attr('data-ci-pagination-page'));
+            $('html, body').animate({ scrollTop: 0 }, 300);
+        });
+
+    });
+
+    function buscar(pagina) {
+
+        let formData = $('#form-busqueda').serialize();
+        let formUrl = (pagina) ? '<?= base_url(uri_string()) ?>search/' + pagina : '<?= base_url(uri_string()) ?>search';
+
+        let callback = function(data, textStatus) {
+
+            if (!data.status) {
+                showToastify('error', data.message);
+                $('.resultados-mostrados').html('0');
+                $('.resultados-totales').html('0');
+                $('#total').html('0');
+                $('.div-paginacion').html('');
+                $('.table tbody').html('<tr><td colspan="99" class="has-text-centered has-text-weight-bold"><br/>' + data.message + '<br/>&nbsp;</td></tr>');
+                return false;
+            }
+
+            let resultados = data.object.resultado;
+            let append = '';
+
+            $('.resultados-mostrados').html(resultados.length);
+            $('.resultados-totales').html(data.object.total);
+            $('#total').html(data.object.total);
+            $('.table tbody').html('');
+            $('.div-paginacion').html('');
+
+            if ($('select[name="registros"]').val() != "") {
+                $('.div-paginacion').html(data.object.pagination);
+            }
+
+            resultados.forEach(item => {
+
+                append += `
+                    <tr>
+                        <td class="has-text-centered has-text-grey-light">${item.id}</td>
+                        <td class="has-text-centered">${item.action}</td>
+                        <td>${item.administrator}</td>
+                        <td>${item.client}</td>
+                        <td>${item.project}</td>
+                        <td class="has-text-centered">${item.ip}</td>
+                        <td>${item.user_agent}</td>
+                        <td class="has-text-centered">${item.created_at}</td>
+                    </tr>
+                `;
+
+            });
+
+            $('.table tbody').html(append);
+
+        };
+
+        $.ajax({
+            type: "POST",
+            url: formUrl,
+            dataType: "JSON",
+            data: formData,
+            success: callback,
+            error: function(x, t, e) {
+                $('.resultados-mostrados').html('0');
+                $('.resultados-totales').html('0');
+                $('#total').html('0');
+                showToastify('error', x.responseJSON.message);
+            }
+        });
+
+        return false;
+
+    }
+</script>
+
+<form id="form-busqueda" class="hz-form-box">
+
+    <div class="columns is-multiline">
+
+        <div class="column">
+            <label class="hz-field-label">Acción</label>
+            <div class="select is-small is-fullwidth">
+                <select name="action">
+                    <option value="">[ Todas ]</option>
+                    <?php foreach (($actions ?? []) as $k => $v) { ?>
+                        <option value="<?= esc($k) ?>"><?= esc($v) ?></option>
+                    <?php } ?>
                 </select>
             </div>
         </div>
-        <div class="field">
-            <label class="hz-field-label" for="f-orderBy">Ordenar por</label>
-            <div class="select is-fullwidth">
+
+        <div class="column">
+            <label class="hz-field-label">IP</label>
+            <input class="input is-small" type="text" name="ip" placeholder="IP">
+        </div>
+
+        <div class="column">
+            <label class="hz-field-label">Usuario</label>
+            <div class="select is-small is-fullwidth">
+                <select name="id_administrator">
+                    <option value="">[ Todos ]</option>
+                    <?php foreach (($administrators ?? []) as $administrator) { ?>
+                        <option value="<?= $administrator->id ?>"><?= esc($administrator->name . ' ' . $administrator->surname) ?></option>
+                    <?php } ?>
+                </select>
+            </div>
+        </div>
+
+        <div class="column">
+            <label class="hz-field-label">Cliente</label>
+            <div class="select is-small is-fullwidth">
+                <select name="id_client">
+                    <option value="">[ Todos ]</option>
+                    <?php foreach (($clients ?? []) as $client) { ?>
+                        <option value="<?= $client->id ?>"><?= esc($client->name) ?></option>
+                    <?php } ?>
+                </select>
+            </div>
+        </div>
+
+        <div class="column">
+            <label class="hz-field-label">Proyecto</label>
+            <div class="select is-small is-fullwidth">
+                <select name="id_project">
+                    <option value="">[ Todos ]</option>
+                    <?php foreach (($projects ?? []) as $project) { ?>
+                        <option value="<?= $project->id ?>"><?= esc($project->title) ?></option>
+                    <?php } ?>
+                </select>
+            </div>
+        </div>
+
+        <div class="column is-narrow">
+            <label class="hz-field-label">Ordenar por</label>
+            <div class="select is-small is-fullwidth">
                 <select id="f-orderBy" name="orderBy">
-                <option value="created_at">Fecha</option>
-                <option value="action">Acción</option>
-                <option value="id">ID</option>
+                    <option value="created_at" selected>Fecha</option>
+                    <option value="action">Acción</option>
+                    <option value="id">ID</option>
                 </select>
             </div>
         </div>
-        <div class="field">
-            <label class="hz-field-label" for="f-orderSort">Sentido</label>
-            <div class="select is-fullwidth">
+
+        <div class="column is-narrow">
+            <label class="hz-field-label">Sentido</label>
+            <div class="select is-small is-fullwidth">
                 <select id="f-orderSort" name="orderSort">
-                <option value="ASC">Ascendente</option>
-                <option value="DESC">Descendente</option>
+                    <option value="DESC" selected>DESC</option>
+                    <option value="ASC">ASC</option>
                 </select>
             </div>
         </div>
-        <div class="field">
-            <label class="hz-field-label" for="f-registros">Registros</label>
-            <div class="select is-fullwidth">
+
+        <div class="column is-narrow">
+            <label class="hz-field-label">Registros</label>
+            <div class="select is-small is-fullwidth">
                 <select id="f-registros" name="registros">
-                <option value="50">50</option>
-                <option value="100">100</option>
-                <option value="250">250</option>
+                    <?php foreach (\App\Helpers\Filter::$pagination as $k => $v): ?>
+                        <option value="<?= $k ?>"><?= $v ?></option>
+                    <?php endforeach ?>
+                    <option value="">[ Todos ]</option>
                 </select>
             </div>
         </div>
-    </div>
-    <div class="buttons mt-4">
-        <button class="button is-primary" type="button" title="Búsqueda de demostración">
-            <i class="fa-solid fa-magnifying-glass mr-2"></i>Buscar
-        </button>
-        <button class="button is-light" type="reset">Restablecer</button>
+
+        <div class="column is-narrow mt-5">
+            <a class="button is-small is-primary" onclick="javascript:buscar();" title="Buscar"><span class="icon"><i class="fas fa-search"></i></span></a>
+            <a class="button is-small" onclick="javascript:restablecer_filtros();" title="Restablecer filtros"><span class="icon"><i class="fas fa-sync"></i></span></a>
+        </div>
     </div>
 </form>
 
 <article class="hz-card is-flush">
-    <div class="hz-table-tools">
-        <h2 class="hz-card-title">Auditoría <span class="hz-tag is-muted ml-2">3</span></h2>
-        <div class="buttons">
-            <button class="button is-light is-danger" type="button" title="Acción de demostración">
-                <i class="fa-regular fa-trash-can mr-2"></i>Eliminar selección
-            </button>
-            <a class="button is-primary" href="<?= base_url('admin/audit/new') ?>">
-                <i class="fa-solid fa-plus mr-2"></i>Nuevo Registro de auditoría
-            </a>
-        </div>
+
+    <div class="block p-5">
+        <h2 class="hz-card-title">Auditoría <span class="hz-tag is-muted ml-2" id="total"></span></h2>
     </div>
+
     <div class="table-container">
-        <table class="table is-fullwidth is-striped is-hoverable is-vcentered hz-table">
+        <table class="table is-fullwidth is-striped is-hoverable is-vcentered is-narrow hz-table">
             <thead>
                 <tr>
-                    <th><input type="checkbox" name="selectAll" aria-label="Seleccionar todo"></th>
-                        <th>Acción</th>
-                        <th>Usuario</th>
-                        <th>Cliente</th>
-                        <th>IP</th>
-                        <th>Fecha</th>
-                    <th class="has-text-right">Acciones</th>
+                    <th class="has-text-centered">Id</th>
+                    <th class="has-text-centered">Acción</th>
+                    <th>Usuario</th>
+                    <th>Cliente</th>
+                    <th>Proyecto</th>
+                    <th class="has-text-centered">IP</th>
+                    <th>User agent</th>
+                    <th class="has-text-centered">Fecha</th>
                 </tr>
             </thead>
             <tbody>
-                    <tr><td><input type="checkbox" name="id[]" value="1" aria-label="Seleccionar"></td>
-                        <td><?= esc('Inicio de sesión') ?></td>
-                        <td><?= esc('Juampe Ruiz') ?></td>
-                        <td><?= esc('—') ?></td>
-                        <td><?= esc('88.12.45.90') ?></td>
-                        <td><?= esc('27/11/2026 09:12') ?></td>
-                        <td class="has-text-right"><a class="hz-action" href="<?= base_url('admin/audit/1/form') ?>" aria-label="Editar"><i class="fa-regular fa-pen-to-square"></i></a> <button class="hz-action is-danger" type="button" aria-label="Eliminar" onclick="return false;"><i class="fa-regular fa-trash-can"></i></button></td></tr>
-                    <tr><td><input type="checkbox" name="id[]" value="2" aria-label="Seleccionar"></td>
-                        <td><?= esc('Proyecto actualizado') ?></td>
-                        <td><?= esc('Juampe Ruiz') ?></td>
-                        <td><?= esc('DermaQSD') ?></td>
-                        <td><?= esc('88.12.45.90') ?></td>
-                        <td><?= esc('27/11/2026 10:34') ?></td>
-                        <td class="has-text-right"><a class="hz-action" href="<?= base_url('admin/audit/2/form') ?>" aria-label="Editar"><i class="fa-regular fa-pen-to-square"></i></a> <button class="hz-action is-danger" type="button" aria-label="Eliminar" onclick="return false;"><i class="fa-regular fa-trash-can"></i></button></td></tr>
-                    <tr><td><input type="checkbox" name="id[]" value="3" aria-label="Seleccionar"></td>
-                        <td><?= esc('Cliente creado') ?></td>
-                        <td><?= esc('María García') ?></td>
-                        <td><?= esc('Arfillo') ?></td>
-                        <td><?= esc('88.12.45.91') ?></td>
-                        <td><?= esc('27/11/2026 11:05') ?></td>
-                        <td class="has-text-right"><a class="hz-action" href="<?= base_url('admin/audit/3/form') ?>" aria-label="Editar"><i class="fa-regular fa-pen-to-square"></i></a> <button class="hz-action is-danger" type="button" aria-label="Eliminar" onclick="return false;"><i class="fa-regular fa-trash-can"></i></button></td></tr>
             </tbody>
         </table>
     </div>
+
     <div class="hz-table-footer">
-        <span>Mostrando 3 de 36 registros</span>
-        <nav class="pagination is-small" aria-label="Paginación">
-            <a class="pagination-previous" href="#">Anterior</a>
-            <a class="pagination-next" href="#">Siguiente</a>
-            <ul class="pagination-list">
-                <li><a class="pagination-link is-current" href="#">1</a></li>
-                <li><a class="pagination-link" href="#">2</a></li>
-                <li><a class="pagination-link" href="#">3</a></li>
-            </ul>
-        </nav>
+        <div>Mostrando <span class="resultados-mostrados has-text-weight-bold">0</span> de <span class="resultados-totales">0</span> resultados</div>
+        <div class="div-paginacion"></div>
     </div>
+
 </article>
