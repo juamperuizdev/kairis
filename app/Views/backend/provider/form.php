@@ -1,4 +1,5 @@
 <script>
+
     function guardar() {
 
         let form = $('#form').get(0);
@@ -46,6 +47,7 @@
 
         return false;
     }
+
 </script>
 
 <form id="form">
@@ -128,7 +130,7 @@
     </div>
 
     <div class="buttons">
-        <a class="button is-primary" onclick="javascript:guardar();"><i class="fa-solid fa-floppy-disk mr-2"></i>Guardar</a>
+        <a class="button is-primary" onclick="javascript:guardar();"><span class="icon"><i class="fa-solid fa-floppy-disk"></i></span> <span>Guardar</span></a>
         <a class="button is-light" href="<?= base_url('providers/') ?>">Cancelar</a>
     </div>
 

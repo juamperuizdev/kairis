@@ -83,7 +83,12 @@
             dataType: "JSON",
             data: formData,
             success: callback,
-            error: function(x, t, e) { $('.resultados-mostrados').html('0'); $('.resultados-totales').html('0'); $('#total').html('0'); showToastify('error', x.responseJSON.message); }
+            error: function(x, t, e) {
+                $('.resultados-mostrados').html('0');
+                $('.resultados-totales').html('0');
+                $('#total').html('0');
+                showToastify('error', x.responseJSON.message);
+            }
         });
 
         return false;
@@ -171,8 +176,8 @@
             </div>
             <div class="column">
                 <div class="buttons is-right">
-                    <a class="button is-small is-primary" href="<?= base_url('administrators/new/') ?>"><i class="fa-solid fa-plus mr-2"></i>Nuevo administrador</a>
-                    <a class="button is-small is-light is-danger" onclick="eliminar_masivo()"><i class="fa-regular fa-trash-can mr-2"></i>Eliminar selección</a>
+                    <a class="button is-small is-primary" href="<?= base_url('administrators/new/') ?>"><span class="icon"><i class="fa-solid fa-plus"></i></span><span>Nuevo administrador</span></a>
+                    <a class="button is-small is-light is-danger" onclick="eliminar_masivo()"><span class="icon"><i class="fa-regular fa-trash-can"></i></span><span>Eliminar selección</span></a>
                 </div>
             </div>
         </div>
@@ -200,7 +205,7 @@
     </div>
 
     <div class="hz-table-footer">
-        <div>Mostrando <span class="resultados-mostrados has-text-weight-bold">0</span> de <span class="resultados-totales">0</span> resultados</div>
+        <div>Mostrando <span class="resultados-mostrados has-text-weight-bold">0</span> de <span class="resultados-totales has-text-weight-bold">0</span> resultado(s)</div>
         <div class="div-paginacion"></div>
     </div>
 

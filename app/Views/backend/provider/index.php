@@ -1,23 +1,21 @@
 <script>
+
     $(function() {
 
+        // Búsqueda inicial
         buscar();
 
-        $(document).on('keypress', function(e) {
-            if (e.which == 13) {
-                e.preventDefault();
-                buscar();
-            }
-        });
+        // Enviar el formulario de búsqueda al presionar la tecla Enter
+        $(document).on('keypress', function(e) { if (e.which == 13) { e.preventDefault(); buscar(); } });
 
-        $(document).on('change', 'select', function() {
-            buscar();
-        });
+        // Enviar el formulario de búsqueda si cambia algún desplegable de la vista
+        $(document).on('change', 'select', function() { buscar(); });
 
+        // Clic en paginación
         $(document).on('click', '.pagination-link', function(e) {
             e.preventDefault();
             buscar($(this).attr('data-ci-pagination-page'));
-            $('html, body').animate({ scrollTop: 0 }, 300);
+            $('html, body').animate({ scrollTop: 0 }, 300); // Scroll hacia arriba
         });
 
     });
@@ -94,7 +92,7 @@
 
 <form id="form-busqueda" class="hz-form-box">
 
-    <div class="columns is-multiline">
+    <div class="columns">
 
         <div class="column">
             <label class="hz-field-label">Nombre</label>
@@ -154,6 +152,7 @@
             <a class="button is-small is-primary" onclick="javascript:buscar();" title="Buscar"><span class="icon"><i class="fas fa-search"></i></span></a>
             <a class="button is-small" onclick="javascript:restablecer_filtros();" title="Restablecer filtros"><span class="icon"><i class="fas fa-sync"></i></span></a>
         </div>
+
     </div>
 </form>
 
@@ -193,7 +192,7 @@
     </div>
 
     <div class="hz-table-footer">
-        <div>Mostrando <span class="resultados-mostrados has-text-weight-bold">0</span> de <span class="resultados-totales">0</span> resultados</div>
+        <div>Mostrando <span class="resultados-mostrados has-text-weight-bold">0</span> de <span class="resultados-totales has-text-weight-bold">0</span> resultado(s)</div>
         <div class="div-paginacion"></div>
     </div>
 

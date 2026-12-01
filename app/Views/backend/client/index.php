@@ -1,23 +1,21 @@
 <script>
+
     $(function() {
 
+        // Búsqueda inicial
         buscar();
 
-        $(document).on('keypress', function(e) {
-            if (e.which == 13) {
-                e.preventDefault();
-                buscar();
-            }
-        });
+        // Enviar el formulario de búsqueda al presionar la tecla Enter
+        $(document).on('keypress', function(e) { if (e.which == 13) { e.preventDefault(); buscar(); } });
 
-        $(document).on('change', 'select', function() {
-            buscar();
-        });
+        // Enviar el formulario de búsqueda si cambia algún desplegable de la vista
+        $(document).on('change', 'select', function() { buscar(); });
 
+        // Clic en paginación
         $(document).on('click', '.pagination-link', function(e) {
             e.preventDefault();
             buscar($(this).attr('data-ci-pagination-page'));
-            $('html, body').animate({ scrollTop: 0 }, 300);
+            $('html, body').animate({ scrollTop: 0 }, 300); // Scroll hacia arriba
         });
 
     });
@@ -180,8 +178,8 @@
             </div>
             <div class="column">
                 <div class="buttons is-right">
-                    <a class="button is-small is-primary" href="<?= base_url('clients/new/') ?>"><i class="fa-solid fa-plus mr-2"></i>Nuevo cliente</a>
-                    <a class="button is-small is-light is-danger" onclick="eliminar_masivo()"><i class="fa-regular fa-trash-can mr-2"></i>Eliminar selección</a>
+                    <a class="button is-small is-primary" href="<?= base_url('clients/new/') ?>"><span class="icon"><i class="fa-solid fa-plus"></i></span><span>Nuevo cliente</span></a>
+                    <a class="button is-small is-light is-danger" onclick="eliminar_masivo()"><span class="icon"><i class="fa-regular fa-trash-can"></i></span><span>Eliminar selección</span></a>
                 </div>
             </div>
         </div>
@@ -209,7 +207,7 @@
     </div>
 
     <div class="hz-table-footer">
-        <div>Mostrando <span class="resultados-mostrados has-text-weight-bold">0</span> de <span class="resultados-totales">0</span> resultados</div>
+        <div>Mostrando <span class="resultados-mostrados has-text-weight-bold">0</span> de <span class="resultados-totales has-text-weight-bold">0</span> resultado(s)</div>
         <div class="div-paginacion"></div>
     </div>
 

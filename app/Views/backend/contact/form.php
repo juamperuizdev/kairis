@@ -1,87 +1,124 @@
-<?php
-/**
- * Formulario de Contacto. Valores de ejemplo para la maquetación.
- */
-$title = 'Editar contacto';
-$page  = 'contact';
-?>
-<section class="hz-page-toolbar">
-    <div>
-        <h1 class="hz-page-title"><?= esc($title) ?></h1>
-        <p class="hz-page-subtitle">Contactos · Kairis</p>
-    </div>
-    <a class="button is-light" href="<?= base_url('admin/contact') ?>">
-        <i class="fa-solid fa-arrow-left mr-2"></i>Volver al listado
-    </a>
-</section>
+<script>
+    function guardar() {
 
-<form id="form-contact" method="post" action="#">
-    <input type="hidden" name="action" value="update">
-    <input type="hidden" name="id" value="1">
+        let form = $('#form').get(0);
+        let formData = new FormData(form);
+
+        let campos_vacios = $('#form .required').filter(function() {
+            return $(this).val() === "";
+        }).length;
+        if (campos_vacios > 0) {
+            showToastify('error', 'Faltan campos obligatorios');
+            return false;
+        }
+
+        $('#modal-loader').addClass('is-active');
+
+        let callback = function(data, textStatus) {
+
+            $('#modal-loader').removeClass('is-active');
+
+            if (data.status) {
+                showToastify('success', data.message);
+                setTimeout(function() {
+                    window.location.href = '<?= base_url('contacts/') ?>';
+                }, 500);
+            } else {
+                showToastify('error', data.message);
+            }
+        };
+
+        $.ajax({
+            type: "POST",
+            enctype: "multipart/form-data",
+            processData: false,
+            contentType: false,
+            cache: false,
+            url: '<?= base_url('contacts/save') ?>',
+            dataType: "JSON",
+            data: formData,
+            success: callback,
+            error: function(x, t, e) {
+                $('#modal-loader').removeClass('is-active');
+                showToastify('error', x.responseJSON.message);
+            }
+        });
+
+        return false;
+    }
+</script>
+
+<form id="form">
+
+    <input type="hidden" name="action" value="<?= isset($contact->id) ? 'update' : 'add' ?>" />
+    <input type="hidden" name="id" value="<?= isset($contact->id) ? $contact->id : '' ?>" />
 
     <div class="hz-form-box">
+
         <h2>Datos</h2>
-        <div class="columns is-multiline">
-            <div class="column is-12 is-6-desktop">
-                <div class="field">
-                    <label class="hz-field-label" for="fld-name">Nombre</label>
-                    <input class="input" id="fld-name" type="text" name="name" value="Juampe Ruiz">
-                </div>
-            </div>
 
-            <div class="column is-12 is-6-desktop">
-                <div class="field">
-                    <label class="hz-field-label" for="fld-surname">Apellidos</label>
-                    <input class="input" id="fld-surname" type="text" name="surname" value="Ruiz">
-                </div>
-            </div>
+        <div class="columns">
 
-            <div class="column is-12 is-6-desktop">
-                <div class="field">
-                    <label class="hz-field-label" for="fld-id_client">Cliente</label>
-                    <div class="select is-fullwidth">
-                        <select id="fld-id_client" name="id_client">
-                        <option value="1" selected>Sulime Diseño de Soluciones</option>
-                        <option value="2">DermaQSalud Digital</option>
-                        <option value="3">Arfillo</option>
-                        </select>
+            <?php if (!empty($clients)): ?>
+                <div class="column is-narrow">
+                    <div class="field">
+                        <label class="hz-field-label">Cliente</label>
+                        <div class="select is-fullwidth">
+                            <select name="id_client">
+                                <option value="">Seleccionar ...</option>
+                                <?php foreach ($clients as $client) { ?>
+                                    <option value="<?= $client->id ?>" <?php if (isset($contact->id_client) && (int) $contact->id_client === (int) $client->id) { echo 'selected="selected"'; } ?>><?= $client->name ?></option>
+                                <?php } ?>
+                            </select>
+                        </div>
                     </div>
                 </div>
-            </div>
+            <?php endif; ?>
 
-            <div class="column is-12 is-6-desktop">
+            <div class="column">
                 <div class="field">
-                    <label class="hz-field-label" for="fld-phone">Teléfono</label>
-                    <input class="input" id="fld-phone" type="tel" name="phone" value="600123456">
+                    <label class="hz-field-label">Nombre <span class="has-text-danger">*</span></label>
+                    <input class="input required" type="text" name="name" value="<?= esc($contact->name ?? '') ?>" maxlength="100">
                 </div>
             </div>
 
-            <div class="column is-12 is-6-desktop">
+            <div class="column">
                 <div class="field">
-                    <label class="hz-field-label" for="fld-email">Email</label>
-                    <input class="input" id="fld-email" type="email" name="email" value="juampe@sulime.net">
-                </div>
-            </div>
-
-        </div>
-    </div>
-
-    <div class="hz-form-box">
-        <h2>Notas</h2>
-        <div class="columns is-multiline">
-            <div class="column is-12">
-                <div class="field">
-                    <label class="hz-field-label" for="fld-notes_md">Notas internas</label>
-                    <textarea class="textarea trumbowyg" id="fld-notes_md" name="notes_md" rows="4">Contacto principal para facturación.</textarea>
+                    <label class="hz-field-label">Apellidos</label>
+                    <input class="input" type="text" name="surname" value="<?= esc($contact->surname ?? '') ?>" maxlength="100">
                 </div>
             </div>
 
         </div>
+
+        <div class="columns">
+
+            <div class="column">
+                <div class="field">
+                    <label class="hz-field-label">Teléfono</label>
+                    <input class="input" type="tel" name="phone" value="<?= esc($contact->phone ?? '') ?>" maxlength="9">
+                </div>
+            </div>
+
+            <div class="column">
+                <div class="field">
+                    <label class="hz-field-label">Email</label>
+                    <input class="input" type="email" name="email" value="<?= esc($contact->email ?? '') ?>" maxlength="100">
+                </div>
+            </div>
+
+        </div>
+
+        <div class="field">
+            <label class="hz-field-label">Notas internas</label>
+            <textarea class="textarea trumbowyg" name="notes_md" rows="4"><?= esc($contact->notes_md ?? '') ?></textarea>
+        </div>
+
     </div>
 
-
-    <div class="field is-grouped is-justify-content-flex-end">
-        <button class="button is-primary" type="button" onclick="return false;"><i class="fa-solid fa-floppy-disk mr-2"></i>Guardar</button>
-        <a class="button is-light" href="<?= base_url('admin/contact') ?>">Cancelar</a>
+    <div class="buttons">
+        <a class="button is-primary" onclick="javascript:guardar();"><span class="icon"><i class="fa-solid fa-floppy-disk"></i></span> <span>Guardar</span></a>
+        <a class="button is-light" href="<?= base_url('contacts/') ?>">Cancelar</a>
     </div>
+
 </form>

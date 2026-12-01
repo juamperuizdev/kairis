@@ -67,7 +67,7 @@
 
         <h2>Datos</h2>
 
-        <div class="columns is-multiline">
+        <div class="columns">
 
             <div class="column is-narrow">
                 <div class="field">
@@ -76,7 +76,11 @@
                         <select name="status">
                             <option value="">Seleccionar ...</option>
                             <?php foreach (App\Helpers\Filter::$status as $k => $v) { ?>
-                                <option value="<?= $k ?>" <?php if (isset($client->status) && (string) $k === (string) $client->status) { echo 'selected="selected"'; } elseif (!isset($client->status) && $k == 1) { echo 'selected="selected"'; } ?>><?= $v ?></option>
+                                <option value="<?= $k ?>" <?php if (isset($client->status) && (string) $k === (string) $client->status) {
+                                                                echo 'selected="selected"';
+                                                            } elseif (!isset($client->status) && $k == 1) {
+                                                                echo 'selected="selected"';
+                                                            } ?>><?= $v ?></option>
                             <?php } ?>
                         </select>
                     </div>
@@ -97,10 +101,6 @@
                 </div>
             </div>
 
-        </div>
-
-        <div class="columns is-multiline">
-
             <div class="column">
                 <div class="field">
                     <label class="hz-field-label">NIF/CIF</label>
@@ -108,16 +108,23 @@
                 </div>
             </div>
 
-            <div class="column">
+        </div>
+
+        <div class="columns">
+
+            <div class="column is-narrow">
                 <div class="field">
                     <label class="hz-field-label">Administrador</label>
                     <div class="select is-fullwidth">
                         <select name="id_administrator">
                             <option value="">Seleccionar ...</option>
                             <?php foreach (($administrators ?? []) as $administrator) { ?>
-                                <option value="<?= $administrator->id ?>" <?php if (isset($client->id_administrator) && (int) $client->id_administrator === (int) $administrator->id) { echo 'selected="selected"'; } ?>><?= esc($administrator->name . ' ' . $administrator->surname) ?></option>
+                                <option value="<?= $administrator->id ?>" <?php if (isset($client->id_administrator) && (int) $client->id_administrator === (int) $administrator->id) {
+                                                                                echo 'selected="selected"';
+                                                                            } ?>><?= esc($administrator->name . ' ' . $administrator->surname) ?></option>
                             <?php } ?>
                         </select>
+                        <span class="help">Asociado al cliente</span>
                     </div>
                 </div>
             </div>
@@ -128,10 +135,6 @@
                     <input class="input" type="text" name="phone" value="<?= esc($client->phone ?? '') ?>" maxlength="9">
                 </div>
             </div>
-
-        </div>
-
-        <div class="columns is-multiline">
 
             <div class="column">
                 <div class="field">
@@ -149,7 +152,7 @@
 
         </div>
 
-        <div class="columns is-multiline">
+        <div class="columns">
 
             <div class="column">
                 <div class="field">
@@ -160,7 +163,14 @@
 
         </div>
 
-        <div class="columns is-multiline">
+        <div class="columns">
+
+            <div class="column">
+                <div class="field">
+                    <label class="hz-field-label">Código postal</label>
+                    <input class="input" type="text" name="zip" value="<?= esc($client->zip ?? '') ?>" maxlength="5">
+                </div>
+            </div>
 
             <div class="column">
                 <div class="field">
@@ -176,17 +186,12 @@
                         <select name="state" id="state" placeholder="Seleccionar ...">
                             <option value="">Seleccionar ...</option>
                             <?php foreach (App\Helpers\Country::$states as $k => $v) { ?>
-                                <option value="<?= esc($k) ?>" <?php if (isset($client->state) && $k == $client->state) { echo 'selected="selected"'; } ?>><?= esc($v) ?></option>
+                                <option value="<?= esc($k) ?>" <?php if (isset($client->state) && $k == $client->state) {
+                                                                    echo 'selected="selected"';
+                                                                } ?>><?= esc($v) ?></option>
                             <?php } ?>
                         </select>
                     </div>
-                </div>
-            </div>
-
-            <div class="column is-narrow">
-                <div class="field">
-                    <label class="hz-field-label">Código postal</label>
-                    <input class="input" type="text" name="zip" value="<?= esc($client->zip ?? '') ?>" maxlength="5">
                 </div>
             </div>
 

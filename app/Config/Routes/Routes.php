@@ -46,6 +46,17 @@ $routes->group('clients', ['filter' => 'SessionFilter'], function ($routes) {
     $routes->post('search', 'Client::search');
 });
 
+// Contacts
+$routes->group('contacts', ['filter' => 'SessionFilter'], function ($routes) {
+    $routes->get('', 'Contact');
+    $routes->get('new', 'Contact::form');
+    $routes->get('(:num)/form', 'Contact::form/$1');
+    $routes->post('save', 'Contact::save');
+    $routes->post('delete', 'Contact::delete');
+    $routes->post('search/(:num)', 'Contact::search/$1');
+    $routes->post('search', 'Contact::search');
+});
+
 // Providers
 $routes->group('providers', ['filter' => 'SessionFilter'], function ($routes) {
     $routes->get('', 'Provider');

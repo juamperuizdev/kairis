@@ -146,7 +146,7 @@
     </div>
 
     <div class="buttons">
-        <a class="button is-primary" type="button" onclick="guardar()"><i class="fa-solid fa-floppy-disk mr-2"></i>Guardar</a>
+        <a class="button is-primary" type="button" onclick="guardar()"><span class="icon"><i class="fa-solid fa-floppy-disk"></i></span> <span>Guardar</span></a>
         <a class="button is-light" href="<?= base_url('administrators/') ?>">Cancelar</a>
     </div>
 
