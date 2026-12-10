@@ -58,9 +58,9 @@
                         <td class="has-text-centered has-text-grey-light">${item.id}</td>
                         <td class="has-text-centered">${item.image}</td>
                         <td>${item.name}</td>
-                        <td>${item.vat_number}</td>
-                        <td>${item.location}</td>
-                        <td>${item.phone}</td>
+                        <td class="has-text-centered">${item.vat_number}</td>
+                        <td class="has-text-centered">${item.location}</td>
+                        <td class="has-text-centered">${item.phone}</td>
                         <td>${item.email}</td>
                         <td class="has-text-centered">${item.status}</td>
                         <td>${item.actions}</td>
@@ -193,9 +193,9 @@
                     <th class="has-text-centered">Id</th>
                     <th class="has-text-centered">Imagen</th>
                     <th>Nombre</th>
-                    <th>NIF/CIF</th>
-                    <th>Localidad</th>
-                    <th>Teléfono</th>
+                    <th class="has-text-centered">NIF/CIF</th>
+                    <th class="has-text-centered">Localidad</th>
+                    <th class="has-text-centered">Teléfono</th>
                     <th>Email</th>
                     <th class="has-text-centered">Estado</th>
                     <th></th>

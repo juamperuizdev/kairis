@@ -250,6 +250,26 @@ aside.aside .menu-list li ul li a.is-active:hover {
     color: #fff;
 }
 
+/* Selectize: el desplegable debe quedar por encima de otros controles (p. ej. Trumbowyg) */
+.selectize-control.dropdown-active {
+    z-index: 20;
+}
+
+.selectize-dropdown {
+    z-index: 20;
+}
+
+/* Avatar para imágenes en listados */
+.avatar {
+    display: inline-block;
+    width: 48px;
+    height: 48px;
+    object-fit: contain;
+    border-radius: 4px;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, .12);
+    background-color: #fff;
+}
+
 /* From Uiverse.io by lenin55 */
 .cl-toggle-switch {
     position: relative;

@@ -178,6 +178,7 @@ class Contact extends BaseController
                     if (!$resultado) {
                         throw new \Exception($MyModel->errors() ? implode('<br/>', $MyModel->errors()) : 'Error en la actualización');
                     }
+                    \App\Helpers\Audit::register('CONTACT_UPDATE', null, !empty($parametros['id_client']) ? (int) $parametros['id_client'] : null);
                     $mensaje = 'Actualización correcta';
                     break;
 
@@ -186,6 +187,7 @@ class Contact extends BaseController
                     if (!$resultado) {
                         throw new \Exception($MyModel->errors() ? implode('<br/>', $MyModel->errors()) : 'Error en la inserción');
                     }
+                    \App\Helpers\Audit::register('CONTACT_CREATE', null, !empty($parametros['id_client']) ? (int) $parametros['id_client'] : null);
                     $mensaje = 'Inserción correcta';
                     break;
             }
@@ -213,9 +215,14 @@ class Contact extends BaseController
         $arrayIds = is_array($id) ? $id : [$id];
 
         foreach ($arrayIds as $value) {
-            if (!$MyModel->delete($value)) {
+            $contact = $MyModel->find((int) $value);
+            $idClient = !empty($contact?->id_client) ? (int) $contact->id_client : null;
+
+            if (!$MyModel->delete((int) $value)) {
                 return response()->setJSON(['status' => false, 'message' => 'Error en la eliminación']);
             }
+
+            \App\Helpers\Audit::register('CONTACT_DELETE', null, $idClient);
         }
 
         return response()->setJSON(['status' => true, 'message' => 'Eliminación correcta']);

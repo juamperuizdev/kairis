@@ -95,7 +95,7 @@ class Provider extends BaseController
                 $item->name = '<a href="' . base_url('providers/' . $item->id . '/form/') . '">' . $nombre . '</a>';
 
                 $item->image = !empty($item->image)
-                    ? '<img class="image" style="max-width:60px; height:auto;" src="' . base_url($this->path . $item->image) . '" alt="' . $nombre . '">'
+                    ? '<img class="avatar" src="' . base_url($this->path . $item->image) . '" alt="' . $nombre . '">'
                     : '-';
 
                 $item->website = !empty($item->website)

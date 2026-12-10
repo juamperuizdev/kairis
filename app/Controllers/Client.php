@@ -95,11 +95,28 @@ class Client extends BaseController
                 $item->name = '<a href="' . base_url('clients/' . $item->id . '/form/') . '">' . $nombre . '</a>';
 
                 $item->image = !empty($item->image)
-                    ? '<img class="image" style="max-width:60px; height:auto;" src="' . base_url($this->path . $item->image) . '" alt="' . $nombre . '">'
+                    ? '<img class="avatar" src="' . base_url($this->path . $item->image) . '" alt="' . $nombre . '">'
                     : '-';
 
                 $item->vat_number = esc($item->vat_number ?? '-');
-                $item->location = esc($item->location ?? '-');
+
+                $location = esc($item->location ?? '');
+                $state = '';
+                if (!empty($item->state)) {
+                    $state = \App\Helpers\Country::$states[$item->state] ?? $item->state;
+                    $state = esc($state);
+                }
+
+                if ($location !== '' && $state !== '') {
+                    $item->location = $location . '<br/>(' . $state . ')';
+                } elseif ($location !== '') {
+                    $item->location = $location;
+                } elseif ($state !== '') {
+                    $item->location = '(' . $state . ')';
+                } else {
+                    $item->location = '-';
+                }
+
                 $item->phone = esc($item->phone ?? '-');
                 $item->email = esc($item->email ?? '-');
 
@@ -195,6 +212,7 @@ class Client extends BaseController
                     if (!$resultado) {
                         throw new \Exception($MyModel->errors() ? implode('<br/>', $MyModel->errors()) : 'Error en la actualización');
                     }
+                    \App\Helpers\Audit::register('CLIENT_UPDATE', null, $id);
                     $mensaje = 'Actualización correcta';
                     break;
 
@@ -203,6 +221,7 @@ class Client extends BaseController
                     if (!$resultado) {
                         throw new \Exception($MyModel->errors() ? implode('<br/>', $MyModel->errors()) : 'Error en la inserción');
                     }
+                    \App\Helpers\Audit::register('CLIENT_CREATE', null, (int) $resultado);
                     $mensaje = 'Inserción correcta';
                     break;
             }
@@ -230,9 +249,11 @@ class Client extends BaseController
         $arrayIds = is_array($id) ? $id : [$id];
 
         foreach ($arrayIds as $value) {
-            if (!$MyModel->delete($value)) {
+            $clientId = (int) $value;
+            if (!$MyModel->delete($clientId)) {
                 return response()->setJSON(['status' => false, 'message' => 'Error en la eliminación']);
             }
+            \App\Helpers\Audit::register('CLIENT_DELETE', null, $clientId);
         }
 
         return response()->setJSON(['status' => true, 'message' => 'Eliminación correcta']);
@@ -265,6 +286,8 @@ class Client extends BaseController
             return response()->setJSON(['status' => false, 'message' => 'Error en la eliminación']);
         }
 
+        \App\Helpers\Audit::register('CLIENT_IMAGE_DELETE', null, (int) $id);
+
         return response()->setJSON(['status' => true, 'message' => 'Eliminación correcta']);
     }
 
@@ -280,10 +303,15 @@ class Client extends BaseController
             return response()->setJSON(['status' => false, 'message' => 'Campo no permitido']);
         }
 
+        $id = (int) request()->getPost('id');
         $MyModel = new \App\Models\ClientModel();
-        $result = $MyModel->update((int) request()->getPost('id'), [
+        $result = $MyModel->update($id, [
             $campo => (int) request()->getPost('value') ? 1 : 0,
         ]);
+
+        if ($result) {
+            \App\Helpers\Audit::register('CLIENT_UPDATE', null, $id);
+        }
 
         return response()->setJSON([
             'status' => (bool) $result,

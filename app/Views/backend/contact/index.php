@@ -58,8 +58,8 @@
                         <td class="has-text-centered has-text-grey-light">${item.id}</td>
                         <td>${item.name}</td>
                         <td>${item.client_name}</td>
-                        <td>${item.phone}</td>
                         <td>${item.email}</td>
+                        <td>${item.phone}</td>
                         <td class="has-text-centered">${item.created_at}</td>
                         <td>${item.actions}</td>
                     </tr>
@@ -195,8 +195,8 @@
                     <th class="has-text-centered">Id</th>
                     <th>Nombre</th>
                     <th>Cliente</th>
-                    <th>Teléfono</th>
                     <th>Email</th>
+                    <th>Teléfono</th>
                     <th class="has-text-centered">Creado</th>
                     <th></th>
                 </tr>

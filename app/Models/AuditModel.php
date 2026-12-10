@@ -71,6 +71,13 @@ class AuditModel extends Model
         'PASSWORD_RECOVERY_INVALID' => 'Token de recuperación no válido',
         'PASSWORD_RECOVERY_EXPIRED' => 'Token de recuperación caducado',
         'PASSWORD_RESET' => 'Cambio de contraseña mediante recuperación',
+        'CLIENT_CREATE' => 'Alta de cliente',
+        'CLIENT_UPDATE' => 'Actualización de cliente',
+        'CLIENT_DELETE' => 'Eliminación de cliente',
+        'CLIENT_IMAGE_DELETE' => 'Eliminación de imagen de cliente',
+        'CONTACT_CREATE' => 'Alta de contacto',
+        'CONTACT_UPDATE' => 'Actualización de contacto',
+        'CONTACT_DELETE' => 'Eliminación de contacto',
     ];
 
     /**
@@ -85,5 +92,12 @@ class AuditModel extends Model
         'PASSWORD_RECOVERY_INVALID' => '<span class="hz-tag is-warning">Token no válido</span>',
         'PASSWORD_RECOVERY_EXPIRED' => '<span class="hz-tag is-warning">Token caducado</span>',
         'PASSWORD_RESET' => '<span class="hz-tag is-primary">Contraseña restablecida</span>',
+        'CLIENT_CREATE' => '<span class="hz-tag is-success">Alta de cliente</span>',
+        'CLIENT_UPDATE' => '<span class="hz-tag is-info">Actualización de cliente</span>',
+        'CLIENT_DELETE' => '<span class="hz-tag is-danger">Eliminación de cliente</span>',
+        'CLIENT_IMAGE_DELETE' => '<span class="hz-tag is-warning">Eliminación de imagen de cliente</span>',
+        'CONTACT_CREATE' => '<span class="hz-tag is-success">Alta de contacto</span>',
+        'CONTACT_UPDATE' => '<span class="hz-tag is-info">Actualización de contacto</span>',
+        'CONTACT_DELETE' => '<span class="hz-tag is-danger">Eliminación de contacto</span>',
     ];
 }
