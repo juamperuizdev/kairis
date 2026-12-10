@@ -790,16 +790,51 @@ body {
     color: var(--hz-grey-600);
 }
 
+.hz-calendar span.is-empty {
+    visibility: hidden;
+}
+
 .hz-calendar span.is-event {
-    color: var(--hz-purple);
+    color: #0b7fa0;
     font-weight: 700;
-    background: var(--hz-grey-300);
+    background: #dff5fd;
+    cursor: help;
+}
+
+.hz-calendar span.is-event:hover {
+    background: #c7edfa;
 }
 
 .hz-calendar span.is-selected {
     color: #fff;
     font-weight: 700;
     background: var(--hz-purple);
+}
+
+.hz-tooltip {
+    position: fixed;
+    z-index: 1000;
+    max-width: 260px;
+    padding: .55rem .7rem;
+    border-radius: 10px;
+    background: var(--hz-indigo);
+    color: #fff;
+    font-size: .7rem;
+    line-height: 1.45;
+    text-align: left;
+    white-space: pre-line;
+    pointer-events: none;
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(4px);
+    transition: opacity .15s ease, transform .15s ease;
+    box-shadow: 0 10px 24px rgba(43, 54, 116, .25);
+}
+
+.hz-tooltip.is-active {
+    opacity: 1;
+    visibility: visible;
+    transform: translateY(0);
 }
 
 .hz-timeline {

@@ -27,7 +27,7 @@ class RenewalModel extends Model
     protected $skipValidation = false;
 
     protected $validationRules = [
-        'id_service' => 'permit_empty|integer',
+        'id_service' => 'required|integer',
         'status' => 'permit_empty|in_list[PENDING,COMPLETED,CANCELLED]',
         'renewal_date' => 'permit_empty|valid_date[Y-m-d]',
         'renewal_amount' => 'permit_empty|decimal',
@@ -36,10 +36,11 @@ class RenewalModel extends Model
 
     protected $validationMessages = [
         'id_service' => [
+            'required' => 'El servicio es obligatorio.',
             'integer' => 'El identificador de servicio debe ser un número entero.',
         ],
         'status' => [
-            'in_list' => 'El estado debe ser 0 (desactivado) o 1 (activado).',
+            'in_list' => 'El estado debe ser PENDING, COMPLETED o CANCELLED.',
         ],
         'renewal_date' => [
             'valid_date' => 'La fecha de renovación no es válida.',

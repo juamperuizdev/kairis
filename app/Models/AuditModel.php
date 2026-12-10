@@ -78,6 +78,12 @@ class AuditModel extends Model
         'CONTACT_CREATE' => 'Alta de contacto',
         'CONTACT_UPDATE' => 'Actualización de contacto',
         'CONTACT_DELETE' => 'Eliminación de contacto',
+        'SERVICE_CREATE' => 'Alta de servicio',
+        'SERVICE_UPDATE' => 'Actualización de servicio',
+        'SERVICE_DELETE' => 'Eliminación de servicio',
+        'RENEWAL_CREATE' => 'Alta de renovación',
+        'RENEWAL_UPDATE' => 'Actualización de renovación',
+        'RENEWAL_DELETE' => 'Eliminación de renovación',
     ];
 
     /**
@@ -99,5 +105,11 @@ class AuditModel extends Model
         'CONTACT_CREATE' => '<span class="hz-tag is-success">Alta de contacto</span>',
         'CONTACT_UPDATE' => '<span class="hz-tag is-info">Actualización de contacto</span>',
         'CONTACT_DELETE' => '<span class="hz-tag is-danger">Eliminación de contacto</span>',
+        'SERVICE_CREATE' => '<span class="hz-tag is-success">Alta de servicio</span>',
+        'SERVICE_UPDATE' => '<span class="hz-tag is-info">Actualización de servicio</span>',
+        'SERVICE_DELETE' => '<span class="hz-tag is-danger">Eliminación de servicio</span>',
+        'RENEWAL_CREATE' => '<span class="hz-tag is-success">Alta de renovación</span>',
+        'RENEWAL_UPDATE' => '<span class="hz-tag is-info">Actualización de renovación</span>',
+        'RENEWAL_DELETE' => '<span class="hz-tag is-danger">Eliminación de renovación</span>',
     ];
 }

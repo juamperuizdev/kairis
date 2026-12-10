@@ -3,10 +3,11 @@
 /**
  * Dashboard de demostración: reproduce la composición de Horizon UI
  * (KPIs, gráficos, listas, calendario y tabla) usando sólo Bulma.
- * Todos los datos son de ejemplo y se sustituirán por datos reales.
+ * Los widgets de renovaciones y clientes usan datos reales; el resto son de ejemplo.
  */
 
 use App\Helpers\Avatar;
+use App\Models\RenewalModel;
 
 if (! function_exists('hz_chart_options')) {
     /**
@@ -21,28 +22,26 @@ if (! function_exists('hz_chart_options')) {
     }
 }
 
-$kpis = [
-    ['label' => 'Renovaciones próximas', 'value' => '9',     'delta' => '-1,2 %',   'up' => false, 'icon' => 'fa-solid fa-arrows-rotate'],
+// Datos del calendario: mes actual, día vigente y renovaciones agrupadas por día
+$calendarNow = new DateTime();
+$calendarMonth = (int) $calendarNow->format('n');
+$calendarYear = (int) $calendarNow->format('Y');
+$calendarToday = (int) $calendarNow->format('j');
+$calendarDaysInMonth = (int) $calendarNow->format('t');
+$calendarFirstDay = new DateTime($calendarYear . '-' . $calendarMonth . '-01');
+$calendarOffset = (int) $calendarFirstDay->format('N') - 1;
+$calendarMonthNames = [
+    1 => 'enero', 2 => 'febrero', 3 => 'marzo', 4 => 'abril', 5 => 'mayo', 6 => 'junio',
+    7 => 'julio', 8 => 'agosto', 9 => 'septiembre', 10 => 'octubre', 11 => 'noviembre', 12 => 'diciembre',
 ];
+$calendarTitle = ucfirst($calendarMonthNames[$calendarMonth]) . ' ' . $calendarYear;
+$calendarRenewals = $calendarRenewals ?? [];
 
 $tasks = [
     ['title' => 'Revisar propuesta de DermaQSalud', 'done' => true,  'meta' => 'Hoy · 10:30'],
     ['title' => 'Renovar dominio sulime.net',       'done' => false, 'meta' => 'Mañana · 09:00'],
     ['title' => 'Cerrar sprint de facturación',    'done' => false, 'meta' => 'Viernes · 16:00'],
     ['title' => 'Actualizar servidor de staging',  'done' => false, 'meta' => 'Lunes · 12:00'],
-];
-
-$renewals = [
-    ['name' => 'sulime.net',       'client' => 'Sulime',   'date' => '02/12/2026', 'amount' => '145,00 €'],
-    ['name' => 'dermaqsd.com',     'client' => 'DermaQSD', 'date' => '08/12/2026', 'amount' => '89,00 €'],
-    ['name' => 'kairis.es',        'client' => 'Kairis',   'date' => '15/12/2026', 'amount' => '62,00 €'],
-    ['name' => ' hosting ded.',    'client' => 'Sulime',   'date' => '21/12/2026', 'amount' => '320,00 €'],
-];
-
-$featuredClients = [
-    ['name' => 'Sulime Diseño de Soluciones', 'meta' => '12 proyectos'],
-    ['name' => 'DermaQSalud Digital',        'meta' => '8 proyectos'],
-    ['name' => 'Arfillo',                    'meta' => '4 proyectos'],
 ];
 
 $projects = [
@@ -312,43 +311,53 @@ $trafficChart = [
     <div class="column is-12-tablet is-4-desktop is-3-widescreen">
         <article class="hz-card">
             <div class="hz-card-head">
-                <h2 class="hz-card-title">Renovaciones próximas</h2>
-                <a class="hz-icon-button" href="<?= base_url('admin/renewal') ?>" aria-label="Ver renovaciones">
-                    <i class="fa-solid fa-arrow-up-right-from-square"></i>
-                </a>
+                <h2 class="hz-card-title">Próximas renovaciones</h2>
             </div>
-            <?php foreach ($renewals as $renewal): ?>
+            <?php if (empty($renewals)): ?>
                 <div class="hz-list-row">
-                    <span>
-                        <span class="hz-list-title"><?= esc(ltrim($renewal['name'])) ?></span>
-                        <span class="hz-list-meta is-block"><?= esc($renewal['client']) ?> · <?= esc($renewal['date']) ?></span>
-                    </span>
-                    <span class="hz-tag is-warning"><?= esc($renewal['amount']) ?></span>
+                    <span class="hz-list-meta">No hay renovaciones próximas</span>
                 </div>
-            <?php endforeach ?>
+            <?php else: ?>
+                <?php foreach ($renewals as $renewal): ?>
+                    <div class="hz-list-row">
+                        <span>
+                            <a class="hz-list-title" href="<?= base_url('services/' . (int) $renewal['service_id'] . '/renewals/') ?>"><?= esc($renewal['service_name']) ?></a>
+                            <span class="hz-list-meta is-block"><?= esc($renewal['client_name'] ?: 'Sin cliente') ?> · <?= date('d/m/Y', strtotime($renewal['renewal_date'])) ?></span>
+                        </span>
+                        <span class="hz-tag is-warning"><?= number_format((float) $renewal['renewal_amount'], 2, ',', '.') ?> €</span>
+                    </div>
+                <?php endforeach ?>
+            <?php endif ?>
         </article>
     </div>
 
     <div class="column is-12-tablet is-6-desktop is-4-widescreen">
         <article class="hz-card">
             <div class="hz-card-head">
-                <h2 class="hz-card-title">Clientes destacados</h2>
-                <a class="hz-icon-button" href="<?= base_url('admin/client') ?>" aria-label="Ver clientes">
+                <h2 class="hz-card-title">Clientes</h2>
+                <a class="hz-icon-button" href="<?= base_url('clients/') ?>" aria-label="Ver clientes">
                     <i class="fa-solid fa-arrow-up-right-from-square"></i>
                 </a>
             </div>
-            <?php foreach ($featuredClients as $client): ?>
+            <?php if (empty($featuredClients)): ?>
                 <div class="hz-list-row">
-                    <span class="is-flex is-align-items-center" style="gap:.8rem;">
-                        <span class="hz-avatar hz-avatar-wrap is-small"><?= Avatar::get(urlencode($client['name']), 88) ?></span>
-                        <span>
-                            <span class="hz-list-title is-block"><?= esc($client['name']) ?></span>
-                            <span class="hz-list-meta"><?= esc($client['meta']) ?></span>
-                        </span>
-                    </span>
-                    <a class="hz-action" href="<?= base_url('admin/client') ?>" aria-label="Abrir cliente"><i class="fa-solid fa-chevron-right"></i></a>
+                    <span class="hz-list-meta">No hay clientes registrados</span>
                 </div>
-            <?php endforeach ?>
+            <?php else: ?>
+                <?php foreach ($featuredClients as $client): ?>
+                    <?php $totalProyectos = (int) $client['total_projects']; ?>
+                    <div class="hz-list-row">
+                        <span class="is-flex is-align-items-center" style="gap:.8rem;">
+                            <span class="hz-avatar hz-avatar-wrap is-small"><?= Avatar::get(urlencode($client['name']), 88) ?></span>
+                            <span>
+                                <span class="hz-list-title is-block"><?= esc($client['name']) ?></span>
+                                <span class="hz-list-meta"><?= $totalProyectos . ' ' . ($totalProyectos === 1 ? 'proyecto' : 'proyectos') ?></span>
+                            </span>
+                        </span>
+                        <a class="hz-action" href="<?= base_url('clients/' . (int) $client['id'] . '/form/') ?>" aria-label="Abrir cliente"><i class="fa-solid fa-chevron-right"></i></a>
+                    </div>
+                <?php endforeach ?>
+            <?php endif ?>
         </article>
     </div>
 
@@ -373,22 +382,40 @@ $trafficChart = [
         <article class="hz-card">
             <div class="hz-card-head">
                 <h2 class="hz-card-title">Calendario</h2>
-                <span class="hz-card-subtitle">Noviembre 2026</span>
+                <span class="hz-card-subtitle"><?= esc($calendarTitle) ?></span>
             </div>
             <div class="hz-calendar-head mb-2">
                 <span>L</span><span>M</span><span>X</span><span>J</span><span>V</span><span>S</span><span>D</span>
             </div>
             <div class="hz-calendar">
-                <?php for ($day = 1; $day <= 30; $day++): ?>
+                <?php for ($i = 0; $i < $calendarOffset; $i++): ?>
+                    <span class="is-empty"></span>
+                <?php endfor ?>
+                <?php for ($day = 1; $day <= $calendarDaysInMonth; $day++): ?>
                     <?php
-                    $class = '';
-                    if ($day === 27) {
-                        $class = 'is-selected';
-                    } elseif (in_array($day, [4, 12, 19], true)) {
-                        $class = 'is-event';
+                    $clases = [];
+                    if ($day === $calendarToday) {
+                        $clases[] = 'is-selected';
+                    }
+
+                    // Información de las renovaciones del día para el tooltip
+                    $tooltip = '';
+                    $renewalsDay = $calendarRenewals[$day] ?? [];
+                    if (!empty($renewalsDay)) {
+                        $clases[] = 'is-event';
+                        $bloques = [];
+                        foreach ($renewalsDay as $renewal) {
+                            $bloques[] = implode("\n", [
+                                'Servicio: ' . ($renewal['service_name'] ?: '-'),
+                                'Cliente: ' . ($renewal['client_name'] ?: 'Sin cliente'),
+                                'Importe: ' . number_format((float) $renewal['renewal_amount'], 2, ',', '.') . ' €',
+                                'Estado: ' . (RenewalModel::$status[$renewal['status']] ?? $renewal['status']),
+                            ]);
+                        }
+                        $tooltip = implode("\n\n", $bloques);
                     }
                     ?>
-                    <span class="<?= $class ?>"><?= $day ?></span>
+                    <span class="<?= esc(implode(' ', $clases)) ?>"<?= $tooltip !== '' ? ' data-tooltip="' . esc($tooltip) . '" tabindex="0"' : '' ?>><?= $day ?></span>
                 <?php endfor ?>
             </div>
         </article>

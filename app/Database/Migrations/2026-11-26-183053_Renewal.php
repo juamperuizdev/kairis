@@ -18,8 +18,7 @@ class Renewal extends Migration
                 'type' => 'INT',
                 'constraint' => 10,
                 'unsigned' => true,
-                'null' => true,
-                'default' => null
+                'null' => false
             ],
             'status' => [
                 'type' => 'ENUM',
@@ -56,6 +55,7 @@ class Renewal extends Migration
         ]);
 
         $this->forge->addKey('id', true);
+        $this->forge->addKey('renewal_date');
         $this->forge->addForeignKey('id_service', 'kr_service', 'id', 'CASCADE', 'CASCADE');
         $this->forge->createTable('kr_renewal');
     }

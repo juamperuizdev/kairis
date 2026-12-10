@@ -47,12 +47,6 @@ class Service extends Migration
                 'null' => false,
                 'default' => 'DOMAIN'
             ],
-            'price' => [
-                'type' => 'DECIMAL',
-                'constraint' => '10,2',
-                'null' => false,
-                'default' => 0
-            ],
             'billing_cycle' => [
                 'type' => 'ENUM',
                 'constraint' => ['MONTHLY', 'BIMONTHLY', 'ANNUAL', 'ONE_TIME'],
@@ -66,13 +60,6 @@ class Service extends Migration
                 'null' => false,
                 'default' => 0,
                 'comments' => 'El servicio está marcado para autorenovación en el proveedor'
-            ],
-            'renew_alert' => [
-                'type' => 'TINYINT',
-                'unsigned' => true,
-                'null' => false,
-                'default' => 0,
-                'comments' => 'Establece alertas de recordatorio de rnovación'
             ],
             'name' => [
                 'type' => 'VARCHAR',

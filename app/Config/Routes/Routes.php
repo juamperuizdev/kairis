@@ -70,6 +70,23 @@ $routes->group('providers', ['filter' => 'SessionFilter'], function ($routes) {
     $routes->post('search', 'Provider::search');
 });
 
+// Services
+$routes->group('services', ['filter' => 'SessionFilter'], function ($routes) {
+    $routes->get('', 'Service');
+    $routes->get('new', 'Service::form');
+    $routes->get('(:num)/form', 'Service::form/$1');
+    $routes->get('(:num)/renewals', 'Service::form/$1/renewals');
+    $routes->get('(:num)/renewals/new', 'Renewal::formForService/$1');
+    $routes->get('(:num)/renewals/(:num)/form', 'Renewal::formForService/$1/$2');
+    $routes->post('(:num)/renewals/save', 'Renewal::save/$1');
+    $routes->post('(:num)/renewals/delete', 'Renewal::delete/$1');
+    $routes->post('save', 'Service::save');
+    $routes->post('delete', 'Service::delete');
+    $routes->post('status', 'Service::status');
+    $routes->post('search/(:num)', 'Service::search/$1');
+    $routes->post('search', 'Service::search');
+});
+
 // Audit
 $routes->group('audit', ['filter' => 'SessionFilter'], function ($routes) {
     $routes->get('', 'Audit');

@@ -3,6 +3,9 @@ const baseUrl = (window.location.hostname == 'localhost') ? 'http://localhost/ka
 
 $(function () {
 
+    // Tooltips para elementos con atributo data-tooltip
+    initTooltips();
+
     // Cierre de ventanas modales
     $('.modal-close, .modal-background').on('click', function () {
         cierra_modales($(this).parent('.modal'));
@@ -339,4 +342,47 @@ function exportar(formato) {
     $('#form-export #ids').val('');
     $('#form-export #formato').val('');
 
+}
+
+// Tooltips genéricos para cualquier elemento con atributo data-tooltip
+function initTooltips() {
+
+    var elements = document.querySelectorAll('[data-tooltip]');
+    if (!elements.length) { return; }
+
+    var tooltip = document.createElement('div');
+    tooltip.className = 'hz-tooltip';
+    document.body.appendChild(tooltip);
+
+    var mostrar = function (element) {
+
+        tooltip.textContent = element.getAttribute('data-tooltip');
+        tooltip.classList.add('is-active');
+
+        var rect = element.getBoundingClientRect();
+        var tip = tooltip.getBoundingClientRect();
+
+        var left = rect.left + (rect.width / 2) - (tip.width / 2);
+        left = Math.max(8, Math.min(left, window.innerWidth - tip.width - 8));
+
+        var top = rect.top - tip.height - 8;
+        if (top < 8) { top = rect.bottom + 8; }
+
+        tooltip.style.left = left + 'px';
+        tooltip.style.top = top + 'px';
+    };
+
+    var ocultar = function () {
+        tooltip.classList.remove('is-active');
+    };
+
+    elements.forEach(function (element) {
+        element.addEventListener('mouseenter', function () { mostrar(element); });
+        element.addEventListener('mouseleave', ocultar);
+        element.addEventListener('focus', function () { mostrar(element); });
+        element.addEventListener('blur', ocultar);
+    });
+
+    window.addEventListener('scroll', ocultar, true);
+    window.addEventListener('resize', ocultar);
 }

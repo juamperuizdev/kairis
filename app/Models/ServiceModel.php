@@ -18,10 +18,8 @@ class ServiceModel extends Model
         'id_provider',
         'status',
         'type',
-        'price',
         'billing_cycle',
         'auto_renew_enabled',
-        'renew_alert',
         'name',
         'description',
         'notes_md',
@@ -39,10 +37,8 @@ class ServiceModel extends Model
         'id_provider' => 'permit_empty|integer',
         'status' => 'permit_empty|in_list[ACTIVE,INACTIVE,EXPIRED]',
         'type' => 'permit_empty|in_list[DOMAIN,SERVER,MAINTENANCE]',
-        'price' => 'permit_empty|decimal',
         'billing_cycle' => 'permit_empty|in_list[MONTHLY,BIMONTHLY,ANNUAL,ONE_TIME]',
         'auto_renew_enabled' => 'permit_empty|in_list[0,1]',
-        'renew_alert' => 'permit_empty|in_list[0,1]',
         'name' => 'required|string|max_length[100]',
         'description' => 'permit_empty|string',
         'notes_md' => 'permit_empty|string',
@@ -59,22 +55,16 @@ class ServiceModel extends Model
             'integer' => 'El identificador de proveedor debe ser un número entero.',
         ],
         'status' => [
-            'in_list' => 'El estado debe ser 0 (desactivado) o 1 (activado).',
+            'in_list' => 'El estado debe ser ACTIVE, INACTIVE o EXPIRED.',
         ],
         'type' => [
             'in_list' => 'El valor del tipo no es válido.',
-        ],
-        'price' => [
-            'decimal' => 'El precio debe ser un número decimal.',
         ],
         'billing_cycle' => [
             'in_list' => 'El valor del ciclo de facturación no es válido.',
         ],
         'auto_renew_enabled' => [
             'in_list' => 'La autorenovación debe ser 0 (desactivada) o 1 (activada).',
-        ],
-        'renew_alert' => [
-            'in_list' => 'La alerta debe ser 0 (desactivada) o 1 (activada).',
         ],
         'name' => [
             'required' => 'El nombre es obligatorio.',

@@ -1,11 +1,10 @@
 <?php
 
 namespace App\Database\Seeds;
-
 use CodeIgniter\Database\Seeder;
 
-class AdministratorSeeder extends Seeder
-{
+class AdministratorSeeder extends Seeder {
+    
     public function run()
     {
         $this->db->table('kr_administrator')->insertBatch([
