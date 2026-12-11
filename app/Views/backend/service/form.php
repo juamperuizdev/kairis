@@ -69,7 +69,7 @@
 
         $.ajax({
             type: "POST",
-            url: '<?= base_url('services/' . $service->id . '/renewals/delete') ?>',
+            url: '<?= base_url('services/' . ($service->id ?? '') . '/renewals/delete') ?>',
             dataType: "JSON",
             data: { id: id },
             success: function(data) {
@@ -98,115 +98,102 @@
 
         <h2>Datos</h2>
 
-        <div class="columns is-multiline">
+        <div class="columns">
 
-            <div class="column is-12 is-6-desktop">
+            <div class="column is-narrow">
                 <div class="field">
-                    <label class="hz-field-label">Nombre <span class="has-text-danger">*</span></label>
-                    <input class="input required" type="text" name="name" value="<?= esc($service->name ?? '') ?>" maxlength="100">
-                </div>
-            </div>
-
-            <div class="column is-12 is-6-desktop">
-                <div class="field">
-                    <label class="hz-field-label">Cliente</label>
+                    <label class="hz-field-label">Estado</label>
                     <div class="select is-fullwidth">
-                        <select name="id_client">
-                            <option value="">Seleccionar ...</option>
-                            <?php foreach (($clients ?? []) as $client) { ?>
-                                <option value="<?= $client->id ?>" <?php if (isset($service->id_client) && (int) $service->id_client === (int) $client->id) {
-                                                                        echo 'selected="selected"';
-                                                                    } ?>><?= esc($client->name) ?></option>
+                        <select name="status">
+                            <?php foreach (\App\Models\ServiceModel::$status as $k => $v) { ?>
+                                <option value="<?= $k ?>" <?php if (isset($service->status) && (string) $k === (string) $service->status) { echo 'selected="selected"'; } elseif (!isset($service->status) && $k === 'ACTIVE') { echo 'selected="selected"'; } ?>><?= $v ?></option>
                             <?php } ?>
                         </select>
                     </div>
                 </div>
             </div>
 
-            <div class="column is-12 is-6-desktop">
+            <div class="column is-narrow">
                 <div class="field">
-                    <label class="hz-field-label">Proyecto</label>
+                    <label class="hz-field-label">Tipo</label>
                     <div class="select is-fullwidth">
-                        <select name="id_project">
-                            <option value="">Seleccionar ...</option>
-                            <?php foreach (($projects ?? []) as $project) { ?>
-                                <option value="<?= $project->id ?>" <?php if (isset($service->id_project) && (int) $service->id_project === (int) $project->id) {
-                                                                        echo 'selected="selected"';
-                                                                    } ?>><?= esc($project->title) ?></option>
+                        <select name="type">
+                                <option value="">Seleccionar ...</option>
+                            <?php foreach (\App\Models\ServiceModel::$type as $k => $v) { ?>
+                                <option value="<?= $k ?>" <?php if (isset($service->type) && (string) $k === (string) $service->type) { echo 'selected="selected"'; } ?>><?= $v ?></option>
                             <?php } ?>
                         </select>
                     </div>
                 </div>
-            </div>
+            </div>            
 
-            <div class="column is-12 is-6-desktop">
+            <div class="column is-narrow">
                 <div class="field">
                     <label class="hz-field-label">Proveedor</label>
                     <div class="select is-fullwidth">
                         <select name="id_provider">
                             <option value="">Seleccionar ...</option>
                             <?php foreach (($providers ?? []) as $provider) { ?>
-                                <option value="<?= $provider->id ?>" <?php if (isset($service->id_provider) && (int) $service->id_provider === (int) $provider->id) {
-                                                                        echo 'selected="selected"';
-                                                                    } ?>><?= esc($provider->name) ?></option>
+                                <option value="<?= $provider->id ?>" <?php if (isset($service->id_provider) && (int) $service->id_provider === (int) $provider->id) { echo 'selected="selected"'; } ?>><?= esc($provider->name) ?></option>
                             <?php } ?>
                         </select>
                     </div>
                 </div>
             </div>
 
-            <div class="column is-12 is-6-desktop">
+            <div class="column">
                 <div class="field">
-                    <label class="hz-field-label">Tipo</label>
-                    <div class="select is-fullwidth">
-                        <select name="type">
-                            <?php foreach (\App\Models\ServiceModel::$type as $k => $v) { ?>
-                                <option value="<?= $k ?>" <?php if (isset($service->type) && (string) $k === (string) $service->type) {
-                                                                echo 'selected="selected"';
-                                                            } elseif (!isset($service->type) && $k === 'DOMAIN') {
-                                                                echo 'selected="selected"';
-                                                            } ?>><?= $v ?></option>
-                            <?php } ?>
-                        </select>
-                    </div>
+                    <label class="hz-field-label">Nombre <span class="has-text-danger">*</span></label>
+                    <input class="input required" type="text" name="name" value="<?= esc($service->name ?? '') ?>" maxlength="100">
                 </div>
             </div>
 
-            <div class="column is-12 is-6-desktop">
+        </div>
+
+        <div class="columns">
+
+            <div class="column is-narrow">
                 <div class="field">
-                    <label class="hz-field-label">Estado</label>
+                    <label class="hz-field-label">Cliente</label>
                     <div class="select is-fullwidth">
-                        <select name="status">
-                            <?php foreach (\App\Models\ServiceModel::$status as $k => $v) { ?>
-                                <option value="<?= $k ?>" <?php if (isset($service->status) && (string) $k === (string) $service->status) {
-                                                                echo 'selected="selected"';
-                                                            } elseif (!isset($service->status) && $k === 'ACTIVE') {
-                                                                echo 'selected="selected"';
-                                                            } ?>><?= $v ?></option>
+                        <select name="id_client">
+                            <option value="">Seleccionar ...</option>
+                            <?php foreach (($clients ?? []) as $client) { ?>
+                                <option value="<?= $client->id ?>" <?php if (isset($service->id_client) && (int) $service->id_client === (int) $client->id) { echo 'selected="selected"'; } ?>><?= esc($client->name) ?></option>
                             <?php } ?>
                         </select>
                     </div>
                 </div>
             </div>
 
-            <div class="column is-12 is-6-desktop">
+            <div class="column is-narrow">
+                <div class="field">
+                    <label class="hz-field-label">Proyecto</label>
+                    <div class="select is-fullwidth">
+                        <select name="id_project">
+                            <option value="">Seleccionar ...</option>
+                            <?php foreach (($projects ?? []) as $project) { ?>
+                                <option value="<?= $project->id ?>" <?php if (isset($service->id_project) && (int) $service->id_project === (int) $project->id) { echo 'selected="selected"'; } ?>><?= esc($project->title) ?></option>
+                            <?php } ?>
+                        </select>
+                    </div>
+                </div>
+            </div>
+
+            <div class="column is-narrow">
                 <div class="field">
                     <label class="hz-field-label">Ciclo de facturación</label>
                     <div class="select is-fullwidth">
                         <select name="billing_cycle">
                             <?php foreach (\App\Models\ServiceModel::$billing_cycle as $k => $v) { ?>
-                                <option value="<?= $k ?>" <?php if (isset($service->billing_cycle) && (string) $k === (string) $service->billing_cycle) {
-                                                                echo 'selected="selected"';
-                                                            } elseif (!isset($service->billing_cycle) && $k === 'ANNUAL') {
-                                                                echo 'selected="selected"';
-                                                            } ?>><?= $v ?></option>
+                                <option value="<?= $k ?>" <?php if (isset($service->billing_cycle) && (string) $k === (string) $service->billing_cycle) { echo 'selected="selected"'; } elseif (!isset($service->billing_cycle) && $k === 'ANNUAL') { echo 'selected="selected"'; } ?>><?= $v ?></option>
                             <?php } ?>
                         </select>
                     </div>
                 </div>
             </div>
 
-            <div class="column is-12 is-6-desktop">
+            <div class="column">
                 <div class="field">
                     <label class="hz-field-label">Autorenovación</label>
                     <div class="cl-toggle-switch">
@@ -220,13 +207,9 @@
 
         </div>
 
-        <div class="columns is-multiline">
-            <div class="column is-12">
-                <div class="field">
-                    <label class="hz-field-label">Descripción</label>
-                    <textarea class="textarea" name="description" rows="4"><?= esc($service->description ?? '') ?></textarea>
-                </div>
-            </div>
+        <div class="field">
+            <label class="hz-field-label">Descripción</label>
+            <textarea class="textarea" name="description" rows="4"><?= esc($service->description ?? '') ?></textarea>
         </div>
 
     </div>
@@ -235,13 +218,9 @@
 
         <h2>Notas</h2>
 
-        <div class="columns is-multiline">
-            <div class="column is-12">
-                <div class="field">
-                    <label class="hz-field-label">Notas internas</label>
-                    <textarea class="textarea trumbowyg" name="notes_md" rows="4"><?= esc($service->notes_md ?? '') ?></textarea>
-                </div>
-            </div>
+        <div class="field">
+            <label class="hz-field-label">Notas internas</label>
+            <textarea class="textarea trumbowyg" name="notes_md" rows="4"><?= esc($service->notes_md ?? '') ?></textarea>
         </div>
 
     </div>

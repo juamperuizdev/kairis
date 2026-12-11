@@ -57,6 +57,28 @@ $routes->group('contacts', ['filter' => 'SessionFilter'], function ($routes) {
     $routes->post('search', 'Contact::search');
 });
 
+// Projects
+$routes->group('projects', ['filter' => 'SessionFilter'], function ($routes) {
+    $routes->get('', 'Project');
+    $routes->get('new', 'Project::form');
+    $routes->get('(:num)/form', 'Project::form/$1');
+    $routes->post('save', 'Project::save');
+    $routes->post('delete', 'Project::delete');
+    $routes->post('search/(:num)', 'Project::search/$1');
+    $routes->post('search', 'Project::search');
+});
+
+// Tasks
+$routes->group('tasks', ['filter' => 'SessionFilter'], function ($routes) {
+    $routes->get('', 'Task');
+    $routes->get('new', 'Task::form');
+    $routes->get('(:num)/form', 'Task::form/$1');
+    $routes->post('save', 'Task::save');
+    $routes->post('delete', 'Task::delete');
+    $routes->post('search/(:num)', 'Task::search/$1');
+    $routes->post('search', 'Task::search');
+});
+
 // Providers
 $routes->group('providers', ['filter' => 'SessionFilter'], function ($routes) {
     $routes->get('', 'Provider');

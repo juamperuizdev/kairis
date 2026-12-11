@@ -206,6 +206,7 @@ class Service extends BaseController
             }
 
             $idClient = !empty($parametros['id_client']) ? (int) $parametros['id_client'] : null;
+            $idProject = !empty($parametros['id_project']) ? (int) $parametros['id_project'] : null;
 
             switch ($action) {
                 case 'update':
@@ -214,7 +215,7 @@ class Service extends BaseController
                     if (!$resultado) {
                         throw new \Exception($MyModel->errors() ? implode('<br/>', $MyModel->errors()) : 'Error en la actualización');
                     }
-                    \App\Helpers\Audit::register('SERVICE_UPDATE', null, $idClient);
+                    \App\Helpers\Audit::register('SERVICE_UPDATE', null, $idClient, $idProject);
                     $mensaje = 'Actualización correcta';
                     break;
 
@@ -223,7 +224,7 @@ class Service extends BaseController
                     if (!$resultado) {
                         throw new \Exception($MyModel->errors() ? implode('<br/>', $MyModel->errors()) : 'Error en la inserción');
                     }
-                    \App\Helpers\Audit::register('SERVICE_CREATE', null, $idClient);
+                    \App\Helpers\Audit::register('SERVICE_CREATE', null, $idClient, $idProject);
                     $mensaje = 'Inserción correcta';
                     break;
             }
@@ -252,10 +253,14 @@ class Service extends BaseController
 
         foreach ($arrayIds as $value) {
             $serviceId = (int) $value;
+            $servicio = $MyModel->find($serviceId);
+            $idClient = !empty($servicio->id_client) ? (int) $servicio->id_client : null;
+            $idProject = !empty($servicio->id_project) ? (int) $servicio->id_project : null;
+
             if (!$MyModel->delete($serviceId)) {
                 return response()->setJSON(['status' => false, 'message' => 'Error en la eliminación']);
             }
-            \App\Helpers\Audit::register('SERVICE_DELETE', null, null);
+            \App\Helpers\Audit::register('SERVICE_DELETE', null, $idClient, $idProject);
         }
 
         return response()->setJSON(['status' => true, 'message' => 'Eliminación correcta']);
@@ -275,12 +280,15 @@ class Service extends BaseController
 
         $id = (int) request()->getPost('id');
         $MyModel = new \App\Models\ServiceModel();
+        $servicio = $MyModel->find($id);
         $result = $MyModel->update($id, [
             $campo => (int) request()->getPost('value') ? 1 : 0,
         ]);
 
         if ($result) {
-            \App\Helpers\Audit::register('SERVICE_UPDATE', null, null);
+            $idClient = !empty($servicio->id_client) ? (int) $servicio->id_client : null;
+            $idProject = !empty($servicio->id_project) ? (int) $servicio->id_project : null;
+            \App\Helpers\Audit::register('SERVICE_UPDATE', null, $idClient, $idProject);
         }
 
         return response()->setJSON([

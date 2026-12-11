@@ -43,7 +43,7 @@ class TaskModel extends Model
         'title' => 'required|string|max_length[100]',
         'description' => 'permit_empty|string',
         'notes_md' => 'permit_empty|string',
-        'minutes' => 'permit_empty|integer',
+        'minutes' => 'permit_empty|integer|greater_than_equal_to[0]',
     ];
 
     protected $validationMessages = [
@@ -54,7 +54,7 @@ class TaskModel extends Model
             'integer' => 'El identificador de administrador debe ser un número entero.',
         ],
         'status' => [
-            'in_list' => 'El estado debe ser 0 (desactivado) o 1 (activado).',
+            'in_list' => 'El estado debe ser PENDING, PROCESS o FINISHED.',
         ],
         'type' => [
             'in_list' => 'El valor del tipo no es válido.',
@@ -82,6 +82,7 @@ class TaskModel extends Model
         ],
         'minutes' => [
             'integer' => 'Los minutos debe ser un número entero.',
+            'greater_than_equal_to' => 'Los minutos no pueden ser negativos.',
         ],
     ];
 

@@ -1,149 +1,179 @@
-<?php
-/**
- * Formulario de Tarea. Valores de ejemplo para la maquetación.
- */
-$title = 'Editar tarea';
-$page  = 'task';
-?>
-<section class="hz-page-toolbar">
-    <div>
-        <h1 class="hz-page-title"><?= esc($title) ?></h1>
-        <p class="hz-page-subtitle">Tareas · Kairis</p>
-    </div>
-    <a class="button is-light" href="<?= base_url('admin/task') ?>">
-        <i class="fa-solid fa-arrow-left mr-2"></i>Volver al listado
-    </a>
-</section>
+<script>
 
-<form id="form-task" method="post" action="#">
-    <input type="hidden" name="action" value="update">
-    <input type="hidden" name="id" value="1">
+    function guardar() {
+
+        let form = $('#form').get(0);
+        let formData = new FormData(form);
+
+        let campos_vacios = $('#form .required').filter(function() {
+            return $(this).val() === "";
+        }).length;
+        if (campos_vacios > 0) {
+            showToastify('error', 'Faltan campos obligatorios');
+            return false;
+        }
+
+        $('#modal-loader').addClass('is-active');
+
+        let callback = function(data, textStatus) {
+
+            $('#modal-loader').removeClass('is-active');
+
+            if (data.status) {
+                showToastify('success', data.message);
+                setTimeout(function() {
+                    window.location.href = '<?= base_url('tasks/') ?>';
+                }, 500);
+            } else {
+                showToastify('error', data.message);
+            }
+        };
+
+        $.ajax({
+            type: "POST",
+            enctype: "multipart/form-data",
+            processData: false,
+            contentType: false,
+            cache: false,
+            url: '<?= base_url('tasks/save') ?>',
+            dataType: "JSON",
+            data: formData,
+            success: callback,
+            error: function(x, t, e) {
+                $('#modal-loader').removeClass('is-active');
+                showToastify('error', x.responseJSON.message);
+            }
+        });
+
+        return false;
+    }
+
+</script>
+
+<form id="form">
+
+    <input type="hidden" name="action" value="<?= isset($task->id) ? 'update' : 'add' ?>" />
+    <input type="hidden" name="id" value="<?= isset($task->id) ? $task->id : '' ?>" />
+    <input type="hidden" name="id_administrator" value="<?= esc($administrator->id ?? '') ?>" />
 
     <div class="hz-form-box">
+
         <h2>Datos</h2>
-        <div class="columns is-multiline">
-            <div class="column is-12 is-6-desktop">
-                <div class="field">
-                    <label class="hz-field-label" for="fld-title">Título</label>
-                    <input class="input" id="fld-title" type="text" name="title" value="Revisar propuesta">
-                </div>
-            </div>
 
-            <div class="column is-12 is-6-desktop">
+        <div class="columns">
+
+            <div class="column">
                 <div class="field">
-                    <label class="hz-field-label" for="fld-id_project">Proyecto</label>
+                    <label class="hz-field-label">Proyecto</label>
                     <div class="select is-fullwidth">
-                        <select id="fld-id_project" name="id_project">
-                        <option value="1" selected>Rediseño portal DermaQSD</option>
-                        <option value="2">Backend Kairis CRM</option>
-                        <option value="3">Migración servidores</option>
+                        <select name="id_project">
+                            <option value="">Seleccionar ...</option>
+                            <?php foreach (($projects ?? []) as $project) { ?>
+                                <option value="<?= $project->id ?>" <?php if (isset($task->id_project) && (int) $task->id_project === (int) $project->id) { echo 'selected="selected"'; } ?>><?= esc($project->title) ?><?= !empty($project->client_name) ? ' [' . esc($project->client_name) . ']' : '' ?></option>
+                            <?php } ?>
                         </select>
                     </div>
                 </div>
             </div>
 
-            <div class="column is-12 is-6-desktop">
+            <div class="column">
                 <div class="field">
-                    <label class="hz-field-label" for="fld-id_administrator">Responsable</label>
+                    <label class="hz-field-label">Tipo</label>
                     <div class="select is-fullwidth">
-                        <select id="fld-id_administrator" name="id_administrator">
-                        <option value="1" selected>Juampe Ruiz</option>
-                        <option value="2">María García</option>
-                        <option value="3">Pedro López</option>
+                        <select name="type">
+                            <?php foreach (\App\Models\TaskModel::$type as $k => $v) { ?>
+                                <option value="<?= $k ?>" <?php if (isset($task->type) && (string) $k === (string) $task->type) { echo 'selected="selected"'; } elseif (!isset($task->type) && $k === 'TASK') { echo 'selected="selected"'; } ?>><?= $v ?></option>
+                            <?php } ?>
                         </select>
                     </div>
                 </div>
             </div>
 
-            <div class="column is-12 is-6-desktop">
+            <div class="column">
                 <div class="field">
-                    <label class="hz-field-label" for="fld-type">Tipo</label>
+                    <label class="hz-field-label">Estado</label>
                     <div class="select is-fullwidth">
-                        <select id="fld-type" name="type">
-                        <option value="TASK" selected>Task</option>
-                        <option value="INCIDENT">Incident</option>
-                        <option value="MAINTENANCE">Maintenance</option>
-                        <option value="IMPROVEMENT">Improvement</option>
-                        <option value="OTHER">Other</option>
+                        <select name="status">
+                            <?php foreach (\App\Models\TaskModel::$status as $k => $v) { ?>
+                                <option value="<?= $k ?>" <?php if (isset($task->status) && (string) $k === (string) $task->status) { echo 'selected="selected"'; } elseif (!isset($task->status) && $k === 'PENDING') { echo 'selected="selected"'; } ?>><?= $v ?></option>
+                            <?php } ?>
                         </select>
                     </div>
                 </div>
             </div>
 
-            <div class="column is-12 is-6-desktop">
+            <div class="column">
                 <div class="field">
-                    <label class="hz-field-label" for="fld-status">Estado</label>
+                    <label class="hz-field-label">Prioridad</label>
                     <div class="select is-fullwidth">
-                        <select id="fld-status" name="status">
-                        <option value="PENDING">Pending</option>
-                        <option value="PROCESS" selected>Process</option>
-                        <option value="FINISHED">Finished</option>
+                        <select name="priority">
+                            <?php foreach (\App\Models\TaskModel::$priority as $k => $v) { ?>
+                                <option value="<?= $k ?>" <?php if (isset($task->priority) && (string) $k === (string) $task->priority) { echo 'selected="selected"'; } elseif (!isset($task->priority) && $k === 'MEDIUM') { echo 'selected="selected"'; } ?>><?= $v ?></option>
+                            <?php } ?>
                         </select>
                     </div>
-                </div>
-            </div>
-
-            <div class="column is-12 is-6-desktop">
-                <div class="field">
-                    <label class="hz-field-label" for="fld-priority">Prioridad</label>
-                    <div class="select is-fullwidth">
-                        <select id="fld-priority" name="priority">
-                        <option value="LOW">Low</option>
-                        <option value="MEDIUM">Medium</option>
-                        <option value="HIGH" selected>High</option>
-                        <option value="CRITICAL">Critical</option>
-                        </select>
-                    </div>
-                </div>
-            </div>
-
-            <div class="column is-12 is-6-desktop">
-                <div class="field">
-                    <label class="hz-field-label" for="fld-tag">Etiqueta</label>
-                    <input class="input" id="fld-tag" type="text" name="tag" value="diseño">
-                </div>
-            </div>
-
-            <div class="column is-12 is-6-desktop">
-                <div class="field">
-                    <label class="hz-field-label" for="fld-github_issue_id">Issue de GitHub</label>
-                    <input class="input" id="fld-github_issue_id" type="number" name="github_issue_id" value="128">
-                </div>
-            </div>
-
-            <div class="column is-12 is-6-desktop">
-                <div class="field">
-                    <label class="hz-field-label" for="fld-minutes">Minutos</label>
-                    <input class="input" id="fld-minutes" type="number" name="minutes" value="120">
-                </div>
-            </div>
-
-            <div class="column is-12">
-                <div class="field">
-                    <label class="hz-field-label" for="fld-description">Descripción</label>
-                    <textarea class="textarea" id="fld-description" name="description" rows="4">Revisar la propuesta enviada por el cliente.</textarea>
                 </div>
             </div>
 
         </div>
+
+        <div class="columns">
+
+            <div class="column">
+                <div class="field">
+                    <label class="hz-field-label">Título <span class="has-text-danger">*</span></label>
+                    <input class="input required" type="text" name="title" value="<?= esc($task->title ?? '') ?>" maxlength="100">
+                </div>
+            </div>
+
+        </div>
+
+        <div class="columns">
+
+            <div class="column">
+                <div class="field">
+                    <label class="hz-field-label">Etiqueta</label>
+                    <input class="input" type="text" name="tag" value="<?= esc($task->tag ?? '') ?>" maxlength="50">
+                </div>
+            </div>
+
+            <div class="column">
+                <div class="field">
+                    <label class="hz-field-label">Issue de GitHub</label>
+                    <input class="input" type="number" name="github_issue_id" value="<?= esc($task->github_issue_id ?? '') ?>" min="0" step="1">
+                </div>
+            </div>
+
+            <div class="column">
+                <div class="field">
+                    <label class="hz-field-label">Minutos</label>
+                    <input class="input" type="number" name="minutes" value="<?= esc($task->minutes ?? 0) ?>" min="0" step="1">
+                </div>
+            </div>
+
+        </div>
+
+        <div class="field">
+            <label class="hz-field-label">Descripción</label>
+            <textarea class="textarea" name="description" rows="4"><?= esc($task->description ?? '') ?></textarea>
+        </div>
+
     </div>
 
     <div class="hz-form-box">
+
         <h2>Notas</h2>
-        <div class="columns is-multiline">
-            <div class="column is-12">
-                <div class="field">
-                    <label class="hz-field-label" for="fld-notes_md">Notas internas</label>
-                    <textarea class="textarea trumbowyg" id="fld-notes_md" name="notes_md" rows="4">Pendiente de validación por el cliente.</textarea>
-                </div>
-            </div>
 
+        <div class="field">
+            <label class="hz-field-label">Notas internas</label>
+            <textarea class="textarea trumbowyg" name="notes_md" rows="4"><?= esc($task->notes_md ?? '') ?></textarea>
         </div>
+
     </div>
 
-
-    <div class="field is-grouped is-justify-content-flex-end">
-        <button class="button is-primary" type="button" onclick="return false;"><i class="fa-solid fa-floppy-disk mr-2"></i>Guardar</button>
-        <a class="button is-light" href="<?= base_url('admin/task') ?>">Cancelar</a>
+    <div class="buttons">
+        <a class="button is-primary" onclick="javascript:guardar();"><i class="fa-solid fa-floppy-disk mr-2"></i>Guardar</a>
+        <a class="button is-light" href="<?= base_url('tasks/') ?>">Cancelar</a>
     </div>
+
 </form>

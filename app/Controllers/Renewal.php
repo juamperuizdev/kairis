@@ -125,6 +125,7 @@ class Renewal extends BaseController
             }
 
             $idClient = !empty($servicio->id_client) ? (int) $servicio->id_client : null;
+            $idProject = !empty($servicio->id_project) ? (int) $servicio->id_project : null;
 
             switch ($action) {
                 case 'update':
@@ -138,7 +139,7 @@ class Renewal extends BaseController
                     if (!$resultado) {
                         throw new \Exception($MyModel->errors() ? implode('<br/>', $MyModel->errors()) : 'Error en la actualización');
                     }
-                    \App\Helpers\Audit::register('RENEWAL_UPDATE', null, $idClient);
+                    \App\Helpers\Audit::register('RENEWAL_UPDATE', null, $idClient, $idProject);
                     $mensaje = 'Actualización correcta';
                     break;
 
@@ -147,7 +148,7 @@ class Renewal extends BaseController
                     if (!$resultado) {
                         throw new \Exception($MyModel->errors() ? implode('<br/>', $MyModel->errors()) : 'Error en la inserción');
                     }
-                    \App\Helpers\Audit::register('RENEWAL_CREATE', null, $idClient);
+                    \App\Helpers\Audit::register('RENEWAL_CREATE', null, $idClient, $idProject);
                     $mensaje = 'Inserción correcta';
                     break;
             }
@@ -180,6 +181,7 @@ class Renewal extends BaseController
 
         $arrayIds = is_array($id) ? $id : [$id];
         $idClient = !empty($servicio->id_client) ? (int) $servicio->id_client : null;
+        $idProject = !empty($servicio->id_project) ? (int) $servicio->id_project : null;
 
         foreach ($arrayIds as $value) {
             $renewalId = (int) $value;
@@ -192,7 +194,7 @@ class Renewal extends BaseController
             if (!$MyModel->delete($renewalId)) {
                 return response()->setJSON(['status' => false, 'message' => 'Error en la eliminación']);
             }
-            \App\Helpers\Audit::register('RENEWAL_DELETE', null, $idClient);
+            \App\Helpers\Audit::register('RENEWAL_DELETE', null, $idClient, $idProject);
         }
 
         return response()->setJSON(['status' => true, 'message' => 'Eliminación correcta']);

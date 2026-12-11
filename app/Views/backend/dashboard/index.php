@@ -3,7 +3,7 @@
 /**
  * Dashboard de demostración: reproduce la composición de Horizon UI
  * (KPIs, gráficos, listas, calendario y tabla) usando sólo Bulma.
- * Los widgets de renovaciones y clientes usan datos reales; el resto son de ejemplo.
+ * Los widgets de renovaciones, clientes y proyectos usan datos reales; el resto son de ejemplo.
  */
 
 use App\Helpers\Avatar;
@@ -36,20 +36,6 @@ $calendarMonthNames = [
 ];
 $calendarTitle = ucfirst($calendarMonthNames[$calendarMonth]) . ' ' . $calendarYear;
 $calendarRenewals = $calendarRenewals ?? [];
-
-$tasks = [
-    ['title' => 'Revisar propuesta de DermaQSalud', 'done' => true,  'meta' => 'Hoy · 10:30'],
-    ['title' => 'Renovar dominio sulime.net',       'done' => false, 'meta' => 'Mañana · 09:00'],
-    ['title' => 'Cerrar sprint de facturación',    'done' => false, 'meta' => 'Viernes · 16:00'],
-    ['title' => 'Actualizar servidor de staging',  'done' => false, 'meta' => 'Lunes · 12:00'],
-];
-
-$projects = [
-    ['id' => 12, 'name' => 'Rediseño portal DermaQSD', 'client' => 'DermaQSalud Digital', 'status' => 'En curso', 'class' => 'is-info',  'progress' => 72, 'date' => '28/11/2026'],
-    ['id' => 11, 'name' => 'Backend Kairis CRM',       'client' => 'Kairis',              'status' => 'En curso', 'class' => 'is-info',  'progress' => 45, 'date' => '20/11/2026'],
-    ['id' => 10, 'name' => 'Migración servidores',     'client' => 'Sulime',              'status' => 'Pendiente', 'class' => 'is-warning', 'progress' => 20, 'date' => '18/11/2026'],
-    ['id' => 9,  'name' => 'Facturación electrónica',  'client' => 'Arfillo',             'status' => 'Pagado',   'class' => 'is-success', 'progress' => 100, 'date' => '12/11/2026'],
-];
 
 $activity = [
     ['title' => 'Nuevo proyecto creado', 'meta' => 'Rediseño portal DermaQSD · hace 12 min'],
@@ -257,21 +243,28 @@ $trafficChart = [
         <article class="hz-card">
             <div class="hz-card-head">
                 <h2 class="hz-card-title">Tareas</h2>
-                <a class="hz-icon-button" href="<?= base_url('admin/task') ?>" aria-label="Ver todas las tareas">
+                <a class="hz-icon-button" href="<?= base_url('tasks/') ?>" aria-label="Ver todas las tareas">
                     <i class="fa-solid fa-ellipsis"></i>
                 </a>
             </div>
-            <?php foreach ($tasks as $task): ?>
-                <div class="hz-list-row">
-                    <label class="is-flex is-align-items-center" style="gap:.7rem;">
-                        <input type="checkbox" <?= $task['done'] ? 'checked' : '' ?>>
+            <?php if (!empty($tasks)): ?>
+                <?php foreach ($tasks as $task): ?>
+                    <div class="hz-list-row">
                         <span>
-                            <span class="hz-list-title <?= $task['done'] ? 'is-line-through has-text-grey' : '' ?>"><?= esc($task['title']) ?></span>
-                            <span class="hz-list-meta is-block"><?= esc($task['meta']) ?></span>
+                            <span class="hz-list-title is-block"><?= esc($task['title']) ?></span>
+                            <span class="hz-list-meta is-block"><?= esc($task['project_name'] ?: 'Sin proyecto') ?> · <?= esc($task['client_name'] ?: 'Sin cliente') ?></span>
                         </span>
-                    </label>
+                        <span class="is-flex is-align-items-center" style="gap:.4rem;">
+                            <?= $task['tag_html'] ?>
+                            <?= $task['status_tag'] ?>
+                        </span>
+                    </div>
+                <?php endforeach ?>
+            <?php else: ?>
+                <div class="hz-list-row">
+                    <span class="hz-list-meta">No hay tareas registradas</span>
                 </div>
-            <?php endforeach ?>
+            <?php endif ?>
         </article>
     </div>
 
@@ -425,60 +418,46 @@ $trafficChart = [
         <article class="hz-card is-flush">
             <div class="hz-table-tools">
                 <h2 class="hz-card-title">Proyectos recientes</h2>
-                <div class="field">
-                    <p class="control has-icons-left">
-                        <input class="input" type="search" placeholder="Buscar proyecto" aria-label="Buscar proyecto">
-                        <span class="icon is-left"><i class="fa-solid fa-magnifying-glass"></i></span>
-                    </p>
-                </div>
             </div>
             <div class="table-container">
                 <table class="table is-fullwidth is-vcentered hz-table">
                     <thead>
                         <tr>
-                            <th>ID</th>
                             <th>Proyecto</th>
                             <th>Cliente</th>
-                            <th>Estado</th>
-                            <th>Progreso</th>
-                            <th>Fecha</th>
+                            <th class="has-text-centered">Estado</th>
+                            <th class="has-text-centered">Progreso</th>
+                            <th class="has-text-centered">Fecha</th>
                             <th class="has-text-right">Acciones</th>
                         </tr>
                     </thead>
                     <tbody>
-                        <?php foreach ($projects as $project): ?>
+                        <?php if (!empty($projects)): ?>
+                            <?php foreach ($projects as $project): ?>
+                                <tr>
+                                    <td><strong><?= esc($project['title']) ?></strong></td>
+                                    <td><?= esc($project['client_name'] ?? '-') ?></td>
+                                    <td class="has-text-centered"><?= $project['status_tag'] ?></td>
+                                    <td class="has-text-centered">
+                                        <div class="is-inline-flex is-align-items-center" style="gap:.6rem;">
+                                            <div class="hz-progress"><span style="width:<?= (float) $project['progress'] ?>%"></span></div>
+                                            <small><?= (float) $project['progress'] ?>%</small>
+                                        </div>
+                                    </td>
+                                    <td class="has-text-centered"><?= esc($project['date']) ?></td>
+                                    <td class="has-text-right">
+                                        <a class="hz-action" href="<?= base_url('projects/' . $project['id'] . '/form') ?>" aria-label="Editar"><i class="fa-regular fa-pen-to-square"></i></a>
+                                        <a class="hz-action is-danger" href="#" aria-label="Eliminar"><i class="fa-regular fa-trash-can"></i></a>
+                                    </td>
+                                </tr>
+                            <?php endforeach ?>
+                        <?php else: ?>
                             <tr>
-                                <td><strong>#<?= (int) $project['id'] ?></strong></td>
-                                <td><strong><?= esc($project['name']) ?></strong></td>
-                                <td><?= esc($project['client']) ?></td>
-                                <td><span class="hz-tag <?= esc($project['class']) ?>"><?= esc($project['status']) ?></span></td>
-                                <td>
-                                    <div class="is-flex is-align-items-center" style="gap:.6rem;">
-                                        <div class="hz-progress"><span style="width:<?= (int) $project['progress'] ?>%"></span></div>
-                                        <small><?= (int) $project['progress'] ?>%</small>
-                                    </div>
-                                </td>
-                                <td><?= esc($project['date']) ?></td>
-                                <td class="has-text-right">
-                                    <a class="hz-action" href="<?= base_url('admin/project/' . $project['id'] . '/form') ?>" aria-label="Editar"><i class="fa-regular fa-pen-to-square"></i></a>
-                                    <a class="hz-action is-danger" href="#" aria-label="Eliminar"><i class="fa-regular fa-trash-can"></i></a>
-                                </td>
+                                <td colspan="6" class="has-text-centered has-text-grey">No hay proyectos registrados.</td>
                             </tr>
-                        <?php endforeach ?>
+                        <?php endif ?>
                     </tbody>
                 </table>
-            </div>
-            <div class="hz-table-footer">
-                <span>Mostrando 4 de 32 proyectos</span>
-                <nav class="pagination is-small" aria-label="Paginación">
-                    <a class="pagination-previous" href="#">Anterior</a>
-                    <a class="pagination-next" href="#">Siguiente</a>
-                    <ul class="pagination-list">
-                        <li><a class="pagination-link is-current" href="#">1</a></li>
-                        <li><a class="pagination-link" href="#">2</a></li>
-                        <li><a class="pagination-link" href="#">3</a></li>
-                    </ul>
-                </nav>
             </div>
         </article>
     </div>

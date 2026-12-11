@@ -50,7 +50,7 @@ class Project extends Migration
             ],
             'percentage' => [
                 'type' => 'DECIMAL',
-                'constraint' => '3,2',
+                'constraint' => '10,2',
                 'null' => false,
                 'default' => 0
             ],

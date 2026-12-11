@@ -37,9 +37,9 @@ class ProjectModel extends Model
         'description' => 'permit_empty|string',
         'start_date' => 'permit_empty|valid_date[Y-m-d]',
         'end_date' => 'permit_empty|valid_date[Y-m-d]',
-        'percentage' => 'permit_empty|decimal',
-        'budget' => 'permit_empty|decimal',
-        'hourly_rate' => 'permit_empty|decimal',
+        'percentage' => 'permit_empty|decimal|greater_than_equal_to[0]|less_than_equal_to[100]',
+        'budget' => 'permit_empty|decimal|greater_than_equal_to[0]',
+        'hourly_rate' => 'permit_empty|decimal|greater_than_equal_to[0]',
     ];
 
     protected $validationMessages = [
@@ -47,7 +47,7 @@ class ProjectModel extends Model
             'integer' => 'El identificador de cliente debe ser un número entero.',
         ],
         'status' => [
-            'in_list' => 'El estado debe ser 0 (desactivado) o 1 (activado).',
+            'in_list' => 'El estado debe ser PENDING, PROCESS, FINISHED o PAID.',
         ],
         'title' => [
             'required' => 'El título es obligatorio.',
@@ -65,12 +65,16 @@ class ProjectModel extends Model
         ],
         'percentage' => [
             'decimal' => 'El progreso debe ser un número decimal.',
+            'greater_than_equal_to' => 'El progreso no puede ser negativo.',
+            'less_than_equal_to' => 'El progreso debe estar entre 0 y 100.',
         ],
         'budget' => [
             'decimal' => 'El presupuesto debe ser un número decimal.',
+            'greater_than_equal_to' => 'El presupuesto no puede ser negativo.',
         ],
         'hourly_rate' => [
             'decimal' => 'La tarifa por hora debe ser un número decimal.',
+            'greater_than_equal_to' => 'La tarifa por hora no puede ser negativa.',
         ],
     ];
 

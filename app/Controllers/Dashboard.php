@@ -87,6 +87,56 @@ class Dashboard extends BaseController
                     ->get()
                     ->getResultArray();
 
+                // Últimos 5 proyectos creados para el widget de proyectos recientes
+                $projects = $db->table('kr_project p')
+                    ->select('p.id, p.title, p.status, p.percentage, p.start_date, p.created_at, c.name AS client_name')
+                    ->join('kr_client c', 'c.id = p.id_client', 'left')
+                    ->where('p.deleted_at', null)
+                    ->orderBy('p.id', 'DESC')
+                    ->limit(5)
+                    ->get()
+                    ->getResultArray();
+
+                foreach ($projects as &$project) {
+                    // Mismo marcado y colores que el listado de proyectos
+                    $project['status_tag'] = \App\Models\ProjectModel::$status_tag[$project['status']] ?? esc($project['status'] ?? '-');
+                    $project['progress'] = round((float) $project['percentage'], 2);
+
+                    $fecha = $project['start_date'] ?: $project['created_at'];
+                    $project['date'] = !empty($fecha) ? date('d/m/Y', strtotime($fecha)) : '-';
+                }
+                unset($project);
+
+                $data['projects'] = $projects;
+
+                // Últimas 3 tareas creadas para el widget de tareas
+                $tasks = $db->table('kr_task t')
+                    ->select('t.id, t.title, t.tag, t.status, p.title AS project_name, c.name AS client_name')
+                    ->join('kr_project p', 'p.id = t.id_project', 'left')
+                    ->join('kr_client c', 'c.id = p.id_client', 'left')
+                    ->where('t.deleted_at', null)
+                    ->orderBy('t.id', 'DESC')
+                    ->limit(3)
+                    ->get()
+                    ->getResultArray();
+
+                $taskStatusClasses = [
+                    'PENDING' => 'is-warning',
+                    'PROCESS' => 'is-info',
+                    'FINISHED' => 'is-success',
+                ];
+
+                foreach ($tasks as &$task) {
+                    $task['status_tag'] = '<span class="tag ' . ($taskStatusClasses[$task['status']] ?? 'is-light') . '">'
+                        . esc(\App\Models\TaskModel::$status[$task['status']] ?? $task['status'] ?? '-') . '</span>';
+                    $task['tag_html'] = !empty($task['tag'])
+                        ? '<span class="tag is-light is-family-monospace">' . esc($task['tag']) . '</span>'
+                        : '';
+                }
+                unset($task);
+
+                $data['tasks'] = $tasks;
+
                 // Renovaciones del mes actual para el calendario, agrupadas por día
                 $data['calendarRenewals'] = [];
                 $calendarRenewals = $db->table('kr_renewal r')
